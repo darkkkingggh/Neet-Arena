@@ -1,0 +1,395 @@
+NEET PYQ Arena: AI coder build prompt
+
+Dec 12, 2026 · @KARTIK
+
+Paste sections 1 to 13 into your AI coder as one prompt. The code is the easy part; the hard part is the question data, because an AI coder cannot reliably produce more than 2,500 correctly tagged questions from memory. Give it the official NTA and CBSE paper PDFs with answer keys, and bring me batches to tag by chapter and to write the option explanations. If you publish the app publicly, check NTA and CBSE terms for reusing their papers.
+
+1. Your role and the product
+
+You are a senior mobile engineer and UI designer building NEET PYQ Arena, an offline-first mobile app where NEET UG aspirants practise every previous-year question chapter-wise, in a timed, competitive quiz style, and get automatic analysis of their weak points.
+
+- Users: NEET UG aspirants. Build for one user first, with the data model ready for many.
+- Platform: Android first, iOS-ready.
+- Stack: React Native (Expo) with TypeScript, or Flutter; pick one and justify it in one line. Store everything in local SQLite so the full question bank and all progress work without internet.
+- Images: question diagrams, structures and graphs ship as compressed local assets.
+- AI at runtime: none. Explanations and tags are produced once, offline, and stored in the question bank, so the app has no per-user AI cost.
+- Later phase: optional login and cloud sync (Supabase or Firebase) behind an interface, so it can be added without rewriting the app.
+
+Work in the phases listed in section 13. Ask at most five clarifying questions in a single message; for anything else, state your assumption and continue.
+
+2. Question bank: data, sources and accuracy
+
+The question bank is the product: if a chapter mapping or an answer is wrong, the app fails its user, so data accuracy outranks every other requirement.
+
+Scope. Include every question from every official paper from 2010 to the latest NEET, in all variants. Verify this starting list against the official NTA and CBSE archives and report the final paper list back to me:
+
+- AIPMT 2010, 2011, 2012 (before NEET)
+- NEET-UG 2013, AIPMT 2014, AIPMT 2015 and its re-examination
+- NEET 2016 Phase 1 and Phase 2, NEET 2017 to 2026
+- Every re-NEET, re-test or special-exam paper (for example 2020 and 2024), and every set or code where the papers differ
+
+Sources. Never invent, rewrite or paraphrase a question. Use only official question papers and official answer keys, which I will supply as PDFs or which you may fetch from official sites. If a paper or question is missing, do not fill it with guesses: list it in a gap report (exam, year, question number). Store the final official key. Where the key was disputed or revised, set answer_status to one of official, dropped, multiple_correct, grace_marked, key_changed.
+
+Question record. Every question uses this shape (values are illustrative):
+
+{
+  "id": "neet-2019-q042",
+  "exam": "NEET-UG",
+  "year": 2019,
+  "paper_variant": "main | re-exam | phase-1 | phase-2",
+  "question_no_in_paper": 42,
+  "subject": "Biology",
+  "sub_subject": "Botany",
+  "chapter_id": "bio-13",
+  "topic": "Light reaction",
+  "question_type": "statement-based | assertion-reason | match-the-column | numerical | diagram | direct-NCERT | application",
+  "difficulty": "easy | medium | hard",
+  "text": "...",
+  "image": null,
+  "options": [
+    { "key": "1", "text": "...", "explanation": "..." }
+  ],
+  "correct_option": "3",
+  "marks": { "correct": 4, "wrong": -1 },
+  "answer_status": "official",
+  "syllabus_status": "in_2026 | out_of_2026 | needs_review",
+  "ncert_ref": "Class 11, Ch 13, Light reactions",
+  "tag_confidence": 0.93,
+  "reviewed": false
+}
+
+Each question has exactly four options. Paper-level metadata (duration, section pattern, marking scheme) lives in a separate table, because patterns changed across years.
+
+Chapter mapping. Each question maps to exactly one chapter_id from the 94 chapters in section 3, chosen by where NCERT (Class 11 or 12) teaches the concept.
+
+- Tag in two independent passes. Any disagreement, or tag_confidence below 0.85, goes into a manual review queue.
+- Build a small review screen (developer-only) where I can see the question, confirm or change the chapter, and mark it reviewed.
+- A question touching two chapters gets one primary chapter that drives all counts, plus optional secondary tags that change no counts.
+- Every count in the app is computed from the database. Never hardcode a total.
+
+Validation script. Run it before every build and print a report. It must fail on: a question without exactly four options; no correct option (unless flagged dropped); a missing chapter, year or exam; a missing explanation on any option; duplicate ids; duplicate questions inside one paper; a missing image file; chapter totals that do not add up to subject totals.
+
+3. Syllabus: 94 chapters in three subjects
+
+Use exactly these 94 chapters, taken from the list I attached, and keep them in one editable config file so names and groupings can be fixed without touching code. Physics has 28 chapters and no sub-division, Chemistry has 30 chapters in three groups, and Biology has 36 chapters in two groups.
+
+Physics (28 chapters, no sub-division)
+
+| ID | Chapter | Class |
+| phy-01 | Units and Measurements | 11 |
+| phy-02 | Motion in a Straight Line | 11 |
+| phy-03 | Motion in a Plane | 11 |
+| phy-04 | Laws of Motion | 11 |
+| phy-05 | Work, Energy and Power | 11 |
+| phy-06 | System of Particles and Rotational Motion | 11 |
+| phy-07 | Gravitation | 11 |
+| phy-08 | Mechanical Properties of Solids | 11 |
+| phy-09 | Mechanical Properties of Fluids | 11 |
+| phy-10 | Thermal Properties of Matter | 11 |
+| phy-11 | Thermodynamics | 11 |
+| phy-12 | Kinetic Theory | 11 |
+| phy-13 | Oscillations | 11 |
+| phy-14 | Waves | 11 |
+| phy-15 | Electric Charges and Fields | 12 |
+| phy-16 | Electrostatic Potential and Capacitance | 12 |
+| phy-17 | Current Electricity | 12 |
+| phy-18 | Moving Charges and Magnetism | 12 |
+| phy-19 | Magnetism and Matter | 12 |
+| phy-20 | Electromagnetic Induction | 12 |
+| phy-21 | Alternating Current | 12 |
+| phy-22 | Electromagnetic Waves | 12 |
+| phy-23 | Ray Optics and Optical Instruments | 12 |
+| phy-24 | Wave Optics | 12 |
+| phy-25 | Dual Nature of Radiation and Matter | 12 |
+| phy-26 | Atoms | 12 |
+| phy-27 | Nuclei | 12 |
+| phy-28 | Semiconductor Electronics: Materials, Devices and Simple Circuits | 12 |
+
+Chemistry (30 chapters: Physical, Inorganic, Organic)
+
+| ID | Chapter | Class | Group |
+| chem-01 | Some Basic Concepts of Chemistry | 11 | Physical |
+| chem-02 | Structure of Atom | 11 | Physical |
+| chem-03 | Classification of Elements and Periodicity in Properties | 11 | Inorganic |
+| chem-04 | Chemical Bonding and Molecular Structure | 11 | Inorganic |
+| chem-05 | States of Matter | 11 | Physical |
+| chem-06 | Thermodynamics | 11 | Physical |
+| chem-07 | Equilibrium | 11 | Physical |
+| chem-08 | Redox Reactions | 11 | Physical |
+| chem-09 | Hydrogen | 11 | Inorganic |
+| chem-10 | The s-Block Elements | 11 | Inorganic |
+| chem-11 | The p-Block Elements (Group 13 and 14) | 11 | Inorganic |
+| chem-12 | Organic Chemistry: Some Basic Principles and Techniques | 11 | Organic |
+| chem-13 | Hydrocarbons | 11 | Organic |
+| chem-14 | Environmental Chemistry (verify with the latest NTA rationalization) | 11 | Inorganic |
+| chem-15 | The Solid State | 12 | Physical |
+| chem-16 | Solutions | 12 | Physical |
+| chem-17 | Electrochemistry | 12 | Physical |
+| chem-18 | Chemical Kinetics | 12 | Physical |
+| chem-19 | Surface Chemistry | 12 | Physical |
+| chem-20 | General Principles and Processes of Isolation of Elements (Metallurgy) | 12 | Inorganic |
+| chem-21 | The p-Block Elements (Group 15 to 18) | 12 | Inorganic |
+| chem-22 | The d- and f-Block Elements | 12 | Inorganic |
+| chem-23 | Coordination Compounds | 12 | Inorganic |
+| chem-24 | Haloalkanes and Haloarenes | 12 | Organic |
+| chem-25 | Alcohols, Phenols and Ethers | 12 | Organic |
+| chem-26 | Aldehydes, Ketones and Carboxylic Acids | 12 | Organic |
+| chem-27 | Amines | 12 | Organic |
+| chem-28 | Biomolecules | 12 | Organic |
+| chem-29 | Polymers | 12 | Organic |
+| chem-30 | Chemistry in Everyday Life | 12 | Organic |
+
+Biology (36 chapters: Botany, Zoology)
+
+| ID | Chapter | Class | Group |
+| bio-01 | The Living World | 11 | Botany |
+| bio-02 | Biological Classification | 11 | Botany |
+| bio-03 | Plant Kingdom | 11 | Botany |
+| bio-04 | Animal Kingdom | 11 | Zoology |
+| bio-05 | Morphology of Flowering Plants | 11 | Botany |
+| bio-06 | Anatomy of Flowering Plants | 11 | Botany |
+| bio-07 | Structural Organisation in Animals | 11 | Zoology |
+| bio-08 | Cell: The Unit of Life | 11 | Botany |
+| bio-09 | Biomolecules | 11 | Botany |
+| bio-10 | Cell Cycle and Cell Division | 11 | Botany |
+| bio-11 | Transport in Plants | 11 | Botany |
+| bio-12 | Mineral Nutrition | 11 | Botany |
+| bio-13 | Photosynthesis in Higher Plants | 11 | Botany |
+| bio-14 | Respiration in Plants | 11 | Botany |
+| bio-15 | Plant Growth and Development | 11 | Botany |
+| bio-16 | Digestion and Absorption | 11 | Zoology |
+| bio-17 | Breathing and Exchange of Gases | 11 | Zoology |
+| bio-18 | Body Fluids and Circulation | 11 | Zoology |
+| bio-19 | Excretory Products and their Elimination | 11 | Zoology |
+| bio-20 | Locomotion and Movement | 11 | Zoology |
+| bio-21 | Neural Control and Coordination | 11 | Zoology |
+| bio-22 | Chemical Coordination and Integration | 11 | Zoology |
+| bio-23 | Reproduction in Organisms | 12 | Botany |
+| bio-24 | Sexual Reproduction in Flowering Plants | 12 | Botany |
+| bio-25 | Human Reproduction | 12 | Zoology |
+| bio-26 | Reproductive Health | 12 | Zoology |
+| bio-27 | Principles of Inheritance and Variation | 12 | Zoology |
+| bio-28 | Molecular Basis of Inheritance | 12 | Zoology |
+| bio-29 | Evolution | 12 | Zoology |
+| bio-30 | Human Health and Disease | 12 | Zoology |
+| bio-31 | Microbes in Human Welfare | 12 | Botany |
+| bio-32 | Biotechnology: Principles and Processes | 12 | Botany |
+| bio-33 | Biotechnology and its Applications | 12 | Zoology |
+| bio-34 | Organisms and Populations | 12 | Botany |
+| bio-35 | Ecosystem | 12 | Botany |
+| bio-36 | Biodiversity and Conservation | 12 | Botany |
+
+The Chemistry and Biology group assignments are judgement calls, not official categories. Chemical Bonding, Environmental Chemistry, Cell, Biomolecules, Cell Cycle, Genetics and Biotechnology are the ones most often placed differently by different teachers. Each chapter belongs to exactly one group, and the group is read from the config file.
+
+4. Navigation and progress counters
+
+Every list in the app shows attempted/total for each item, and both numbers turn green when every question in that item has been attempted.
+
+Drill-down:
+
+- Home shows three subject cards: Physics, Chemistry, Biology. Each card shows attempted/total, for example Biology 500/1000, Physics 400/1000, Chemistry 600/1000.
+- Physics opens straight to its 28 chapters.
+- Chemistry opens to Physical, Inorganic and Organic, each with its own attempted/total, then to the chapters in that group.
+- Biology opens to Botany and Zoology, each with its own attempted/total, then to the chapters in that group.
+- Each chapter row shows the chapter name, attempted/total, a thin accuracy bar, and a Start or Resume button.
+- Inside a chapter, show a numbered grid of its questions, coloured by state: not attempted, correct on first try, wrong, recovered after a wrong answer.
+
+Counter rules:
+
+- A question counts as attempted once it has been submitted at least once. Re-attempts never raise the count.
+- When attempted equals total at any level (chapter, group, subject), render both digits green and add a small check badge. Otherwise use the neutral colour.
+- Counts exclude out-of-syllabus questions by default (section 10), with a setting to include them.
+- Counts update instantly after each submission, and are always derived from the database.
+
+Bottom navigation: Practice, Mock Tests, Analysis, Mistake Book, Profile.
+
+Filters inside a chapter: year, exam type (NEET, AIPMT, re-exam), status (not attempted, wrong, bookmarked), question type, difficulty.
+
+5. Question screen, quiz modes and marking
+
+Each question appears exactly as it did in the paper, with its exam and year shown on it, and the whole app plays like a timed quiz competition.
+
+Question screen:
+
+- A tag such as "NEET 2019" or "AIPMT 2015 Re-exam", the question text, any image, table, statements or formula (render formulas with KaTeX), and four options.
+- A live per-question timer, plus Submit, Skip, Bookmark and Report error.
+- An optional one-tap confidence chip before submitting: Sure, Not sure, Guess. It feeds the blind-spot analysis in section 7.
+- After Submit: lock the answer, colour the options, and open the explanations (section 6).
+
+Modes:
+
+1. Chapter practice. All questions of a chapter, instant feedback after each, resume where I stopped.
+2. Quiz sprint. 10, 20 or 30 questions from chosen chapters or years against a countdown, with a streak and combo counter.
+3. Year paper. A full past paper in its real pattern and duration, no feedback until the end. Read pattern, duration and marking from the paper metadata, because they changed across years.
+4. Custom test builder. Pick chapters, years, exam types, count, difficulty and a filter (not attempted, wrong before, bookmarked).
+5. Mock paper. A fresh 180-question paper (45 Physics, 45 Chemistry, 90 Biology) drawn from unattempted and weak-chapter questions.
+6. Mistake retry. Only the questions I got wrong before.
+7. Daily challenge. Ten questions picked automatically from weak areas and due revisions.
+
+Marking: default to +4 for correct, -1 for wrong and 0 for unattempted, but always read the scheme from paper metadata. For a dropped question follow the official decision and leave it out of accuracy statistics. For multiple_correct, accept every officially accepted option.
+
+6. Explanations for every option
+
+After each submission, show an explanation for all four options, including why each wrong option is wrong, not only why the right one is right.
+
+What each question shows after submit:
+
+- The correct option marked green, and my chosen option marked red when I was wrong.
+- One explanation per option, 1 to 3 sentences. For the correct option: the concept and the rule that decides it. For each wrong option: the specific error (a swapped term, a wrong value, a statement that is true but does not answer this question, and so on).
+- A "Key concept" box of one or two lines.
+- An NCERT reference by class, chapter and topic. Never invent page or line numbers.
+- A "Common trap" note where one exists.
+- For numericals: a step-by-step solution with the formula, substitution and units.
+
+All explanations are expanded by default, with a control to collapse them.
+
+How explanations are produced and checked:
+
+- Write them in original words. Do not copy coaching-institute solutions or other copyrighted material.
+- Generate them offline in batches and store them in the question bank. The app never generates explanations at runtime.
+- Check every explanation against the official answer key. If the reasoning points to a different option than the key, flag the question for review. Never silently change the key.
+- Add a Report error button on the question screen that saves the question id and a short note to a local list I can export.
+
+7. Timer, analytics and weak-point engine
+
+Track the time spent on every question, combine it with correctness and confidence, and use the result to find my weak points automatically, entirely on the device.
+
+Timer:
+
+- The per-question timer starts when the question appears and pauses when the app goes to the background. Store time in seconds.
+- Show a live question timer and, in timed modes, a total countdown ring.
+- Show my average time per question overall, per subject, per chapter and per question type.
+- Show a pace bar (green, amber, red) against default target times that I can edit: about 90 seconds for Physics, 45 for Chemistry and 40 for Biology.
+
+Record for every attempt: question id, attempt number, selected option, correct or not, time spent, number of times the answer was changed, confidence, mode, timestamp, and an error reason. After a wrong answer, ask for the reason in one tap: concept gap, silly mistake or misread, time pressure, guessed, forgot a fact or formula, confused between two options.
+
+Time and correctness classification (computed per attempt, aggregated per chapter, topic and question type):
+
+|  | Fast (within target) | Slow (over target) |
+| Right | Mastered | Shaky: needs speed |
+| Wrong | Careless or overconfident | Concept gap |
+
+Blind spots: questions I marked Sure and got wrong.
+
+Patterns the engine must detect:
+
+- Question types I lose most often (statement-based, assertion-reason, match-the-column, numerical, diagram).
+- Distractor habits: the same kind of wrong option picked repeatedly.
+- Answer changes that turned a right answer into a wrong one.
+- Accuracy falling late in long tests (fatigue).
+- Topics where my wrong answers cluster, and chapters I keep avoiding.
+- Accuracy by year, exam type and difficulty.
+
+Output: a ranked list of weak points in plain language, for example "In Genetics you miss 3 of 5 statement-based questions and spend 94s on them against a 40s target." Each insight has a button that builds a practice set of exactly those questions.
+
+Minimum data rule: show a weakness as confirmed only with at least 5 attempts in that bucket; below that, label it "early signal".
+
+Optional later phase: send aggregated statistics only (never the question bank) to an LLM API for a written coaching summary. The rule-based insights stay the default.
+
+8. Mistake book and attempt history
+
+Keep a permanent record of every attempt, so the app can show what I got wrong, how many times, and what I got right on the first try.
+
+Stored per question: number of attempts, times right, times wrong, first-attempt result, last result and date, total and average time, which wrong options I chose, bookmark flag, and a personal note.
+
+Mistake Book: every question I have got wrong at least once, grouped by chapter and sortable by times wrong. Filters:
+
+- Chronic: wrong two or more times
+- Recovered: wrong before, right now
+- Clean: right on the first attempt
+- Slow but right: correct, over the target time
+- Lucky: right, but marked Guess
+
+Mastery states per question: New, Learning (wrong last time), Recovering (right once after a wrong), Mastered (right on two attempts at least three days apart, each within the target time).
+
+Spaced repetition: bring wrong questions back after 1, 3, 7 and 21 days, with a "Due today" counter on the home screen.
+
+Also: bookmarks with folders, per-question notes, a JSON export and import of all progress as a backup, and a per-chapter progress reset that asks for confirmation.
+
+9. End-of-quiz scoreboard and mastery plan
+
+Finishing any quiz opens a result flow in three steps: a scoreboard, a full analysis, then a plan for mastering the chapters that need it.
+
+Scoreboard:
+
+- Score out of the maximum (for example 128/180 at +4 and -1), with correct, wrong and skipped counts.
+- Accuracy, attempt rate, total time, and average time per question against target.
+- Subject and chapter breakdown bars, and a speed-versus-accuracy chart.
+- Comparison with my previous attempts and my personal best.
+- A shareable result card image.
+
+Full analysis:
+
+- Strong points: chapters with high accuracy at good speed.
+- Weak points: chapters and topics ranked by marks lost.
+- Blind spots: questions I marked Sure and got wrong.
+- Careless errors and concept gaps, from the classification in section 7.
+- Time sinks: questions that took more than twice the target time.
+- Negative-marking cost: marks lost to wrong answers I had marked Guess, and what the score would have been if I had skipped them.
+- Skipped but solvable: skipped questions I had answered correctly before.
+
+Mastery plan for each weak chapter, built from my data with templates (no runtime AI):
+
+1. The NCERT topics to revise, taken from the ncert_ref of the questions I missed.
+2. A ready-made practice set of the questions I missed or found slow.
+3. A target, for example 85% accuracy at target pace across two sessions, with a progress ring that fills as I hit it.
+
+10. Out-of-syllabus questions (yellow)
+
+Mark every question whose topic is not in the 2026 syllabus as out of syllabus and show it in yellow, so students can recognise it at once and skip it without stress.
+
+- Compare each question's topic with the 2026 syllabus: the 94 chapters in section 3, plus topic-level detail from the official 2026 syllabus where I provide it. If the topic is removed, set syllabus_status to out_of_2026 and store a one-line reason.
+- If the chapter still exists but the topic was removed, keep the question in that chapter with a yellow badge.
+- If the whole chapter is no longer in the 94, show the question in a yellow "Out of syllabus" folder at the bottom of that subject.
+- By default these questions are excluded from the attempted/total counters and from weak-point analytics. A setting, "Include out-of-syllabus questions", adds them back.
+- They stay fully attemptable with explanations, and show a banner: "Not in the NEET 2026 syllabus. Safe to skip."
+- Use one warm yellow for this and for nothing else in the app.
+- Never guess. If it is unclear whether a topic is in the syllabus, set needs_review and add the question to the review queue from section 2.
+
+11. Competitive UI and UX
+
+Design the app as a focused competitive arena: dark, fast, bold, and easy to use with one thumb.
+
+- Theme: dark by default with neon accents, and an optional light theme. Colour roles are fixed: green means correct or complete, red means wrong, yellow means out of syllabus (and nothing else), blue or violet is the brand colour.
+- Typography: bold condensed numerals for scores, timers and counters so they read like a scoreboard. Question text 16 to 18 sp, with a font-size setting.
+- Game layer: XP and levels, rank tiers, daily streak, combo multiplier for consecutive correct answers, an accuracy ring, and badges such as Chapter Cleared, 10-Streak, Clean Sheet (no negatives) and Comeback.
+- Feedback: haptic tap and a colour flash on every submit, a smooth countdown ring, confetti when a chapter is cleared. Keep animations under 300 ms, with a Reduce motion setting and optional sound effects.
+- Test mode: full-screen and distraction-free, with a question palette (answered, unanswered, marked for review) and a pace indicator.
+- Speed: virtualised lists, any question opens in under 100 ms, the whole app works offline, and it runs smoothly on low-end Android phones.
+- Accessibility: AA contrast, a left-handed layout option, and large tap targets on options.
+
+12. Extra features to include
+
+Add these on top of everything above, because each one makes a PYQ app more useful for a serious aspirant.
+
+- Chapter weightage heatmap: how many questions each chapter had in each year, computed from the bank, so high-yield chapters are obvious.
+- Repeated-concept badge: mark questions whose concept or even wording came back in other years, and let me practise them together. Near-duplicates are flagged for my review, never merged automatically.
+- Ghost race: replay my earlier attempt of the same set as a pace marker and race against my own previous time.
+- Flashcards from mistakes: the Key concept box of every question I missed becomes a flashcard in a revision deck.
+- Keyword search across question text and explanations.
+- Study log and daily goal: minutes practised, questions done, and a goal ring on the home screen.
+- Reminders: a daily practice nudge and a "revisions due" notification.
+- Backup and restore: export and import all progress, so I can move to a new phone.
+- Review tools for me as the owner: the chapter-review queue from section 2 and the error-report list from section 6, both exportable.
+
+13. Build order, rules and deliverables
+
+Build in seven phases, and after each phase give me a short checklist to test by hand before you continue.
+
+1. Foundation: project setup, theme, database schema, the 94-chapter config, about 100 clearly labelled sample questions across the three subjects, and the full navigation with counters and the green logic.
+2. Question engine: question screen with images and formulas, submit, option colouring, explanations, timer, attempt storage.
+3. Data pipeline: import script, validation script, review screen, gap report; then load the bank year by year.
+4. Modes: chapter practice, quiz sprint, year paper, custom test, mock paper, mistake retry, daily challenge.
+5. Analytics: weak-point engine, scoreboard, mastery plan, Mistake Book, spaced repetition.
+6. Polish: game layer, animations, settings, backup and restore, performance pass on a low-end Android phone.
+7. Optional: login and sync, LLM coaching summary, store release preparation.
+
+Rules:
+
+- Never invent questions, options, answers or explanations in code. Seed data must be marked as sample.
+- No hardcoded counts or chapter lists in screens; read them from the database and config.
+- Write unit tests for the counter logic, marking, the time and correctness classification, and the validation script.
+- Keep chapters, groups, target times and marking schemes in editable config files.
+- When something here is ambiguous, state your assumption and continue instead of blocking.
+
+Deliverables: source code, a README (run, build an APK, import data), a data-import guide, the validation report, the gap report, and a list of the assumptions you made.
