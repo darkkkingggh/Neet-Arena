@@ -506,8 +506,14 @@ export default function App() {
             onClick={() => setActiveTab('practice')}
             className="flex items-center gap-3 shrink-0 group focus:outline-none"
           >
-            <span className="w-9 h-9 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 border border-white/45 shadow-[0_6px_18px_-4px_rgba(14,165,233,0.55),inset_0_1.5px_0_rgba(255,255,255,0.65)] flex items-center justify-center text-white font-display font-extrabold text-lg leading-none transition-transform duration-200 group-hover:scale-105">
-              N
+            <span className="w-9 h-9 rounded-[14px] overflow-hidden border border-white/55 dark:border-white/25 shadow-[0_6px_18px_-4px_rgba(14,165,233,0.45),inset_0_1px_0_rgba(255,255,255,0.6)] bg-[#091229] flex items-center justify-center transition-transform duration-200 group-hover:scale-105 shrink-0">
+              <img
+                src="/logo-mark.png"
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
             </span>
             <span className="font-display font-bold text-[19px] tracking-[-0.025em] text-[#0B1221] dark:text-[#F8FAFC] whitespace-nowrap">
               NEET PYQ Arena
@@ -581,8 +587,14 @@ export default function App() {
       {/* Mobile Compact Liquid Glass Top Header (52px) */}
       <header className="lg:hidden sticky top-0 z-30 h-[52px] flex items-center justify-between px-4 liquid-glass-bar border-b">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-7 h-7 rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 border border-white/45 shadow-[0_4px_12px_rgba(14,165,233,0.45),inset_0_1px_0_rgba(255,255,255,0.6)] flex items-center justify-center text-white font-display font-extrabold text-sm shrink-0">
-            N
+          <span className="w-8 h-8 rounded-xl overflow-hidden border border-white/55 dark:border-white/25 shadow-[0_4px_12px_rgba(14,165,233,0.4)] bg-[#091229] flex items-center justify-center shrink-0">
+            <img
+              src="/logo-mark.png"
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
           </span>
           <span className="font-display font-bold text-[16px] tracking-[-0.025em] text-[#0B1221] dark:text-[#F8FAFC] truncate">
             NEET PYQ Arena

@@ -6,6 +6,11 @@ on:
     branches:
       - main
       - master
+  release:
+    types: [published, edited]
+
+permissions:
+  contents: read
 
 jobs:
   build-apk:
@@ -26,6 +31,33 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Fetch and unpack question diagram images (Option A)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p public/images /tmp/pyq_images
+          ZIP_PATH=""
+
+          if [ -f "public/images.zip" ]; then
+            ZIP_PATH="public/images.zip"
+            echo "Found public/images.zip in repository."
+          elif gh release download assets --pattern "images.zip" --dir /tmp --clobber 2>/dev/null; then
+            ZIP_PATH="/tmp/images.zip"
+            echo "Downloaded images.zip from GitHub Release 'assets'."
+          elif gh release download --pattern "images.zip" --dir /tmp --clobber 2>/dev/null; then
+            ZIP_PATH="/tmp/images.zip"
+            echo "Downloaded images.zip from latest GitHub Release."
+          else
+            echo "No images.zip found in repo or GitHub Releases; continuing without extra diagram images."
+          fi
+
+          if [ -n "$ZIP_PATH" ]; then
+            unzip -q -o "$ZIP_PATH" -d /tmp/pyq_images
+            find /tmp/pyq_images -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" -o -iname "*.svg" \) -exec cp -f {} public/images/ \;
+            rm -f public/images.zip
+            echo "Unpacked $(find public/images -maxdepth 1 -type f | wc -l) diagram images into public/images/"
+          fi
+
       - name: Install dependencies and build web app
         run: |
           npm install --legacy-peer-deps
@@ -36,9 +68,10 @@ jobs:
         env:
           CI: "true"
         run: |
-          npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
+          npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
           node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({appId:"com.neetpyq.arena",appName:"NEET PYQ Arena",webDir:"dist",server:{androidScheme:"https"}}, null, 2))'
           npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#091229' --iconBackgroundColorDark '#050A18' || true
           npx cap sync android
 
       - name: Build Android Debug APK

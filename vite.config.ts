@@ -12,14 +12,14 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+        includeAssets: ['icon.svg', 'logo-mark.png', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
           name: 'NEET PYQ Arena',
           short_name: 'NEET Arena',
           description: 'Offline-first competitive NEET UG previous-year question arena with 94-chapter tracking and weak-point analytics.',
-          theme_color: '#F2F1EC',
-          background_color: '#F2F1EC',
+          theme_color: '#EFF4FB',
+          background_color: '#EFF4FB',
           display: 'standalone',
           start_url: '/',
           scope: '/',

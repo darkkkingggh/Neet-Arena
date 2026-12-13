@@ -1,6 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#090D16"/>
-  <rect x="32" y="32" width="448" height="448" rx="88" fill="none" stroke="#7C5CFF" stroke-width="18"/>
-  <path d="M138 358V154h44l106 138V154h46v204h-44L184 220v138h-46z" fill="#F8FAFC"/>
-  <circle cx="380" cy="148" r="24" fill="#10B981"/>
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="22%" r="85%">
+      <stop offset="0%" stop-color="#132A4F"/>
+      <stop offset="52%" stop-color="#09152E"/>
+      <stop offset="100%" stop-color="#050A18"/>
+    </radialGradient>
+    <radialGradient id="auroraGlow" cx="62%" cy="38%" r="54%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.34"/>
+      <stop offset="48%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="leftFacet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.95"/>
+      <stop offset="48%" stop-color="#38BDF8" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="rightFacet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.78"/>
+      <stop offset="55%" stop-color="#6366F1" stop-opacity="0.74"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="baseFacet" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.82"/>
+      <stop offset="52%" stop-color="#38BDF8" stop-opacity="0.76"/>
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="dnaStroke" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="50%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#auroraGlow)"/>
+  <!-- Back DNA orbital strand -->
+  <ellipse cx="256" cy="272" rx="206" ry="62" transform="rotate(-38 256 272)" fill="none" stroke="url(#dnaStroke)" stroke-width="7" stroke-opacity="0.45"/>
+  <ellipse cx="256" cy="272" rx="194" ry="52" transform="rotate(-38 256 272)" fill="none" stroke="#A7F3D0" stroke-width="5" stroke-dasharray="14 14" stroke-opacity="0.45"/>
+  <!-- Liquid glass crystal prism -->
+  <polygon points="256,88 122,324 256,396" fill="url(#leftFacet)"/>
+  <polygon points="256,88 390,324 256,396" fill="url(#rightFacet)"/>
+  <polygon points="122,324 256,396 390,324 256,282" fill="url(#baseFacet)" fill-opacity="0.58"/>
+  <!-- Specular crystal ridge highlights -->
+  <polyline points="122,324 256,88 390,324 256,396 122,324" fill="none" stroke="#FFFFFF" stroke-opacity="0.78" stroke-width="6" stroke-linejoin="round"/>
+  <line x1="256" y1="88" x2="256" y2="396" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="6" stroke-linecap="round"/>
+  <!-- Front DNA double-helix orbit strand with base-pair rungs -->
+  <path d="M 102 384 Q 145 345 186 334 T 268 272 T 350 208 T 414 150" fill="none" stroke="url(#dnaStroke)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M 114 396 Q 158 378 194 318 T 278 256 T 360 192 T 402 138" fill="none" stroke="#BAE6FD" stroke-width="7" stroke-linecap="round" stroke-opacity="0.92"/>
+  <g stroke="#E0F2FE" stroke-width="4" stroke-linecap="round" stroke-opacity="0.85">
+    <line x1="142" y1="364" x2="152" y2="375"/>
+    <line x1="208" y1="316" x2="220" y2="328"/>
+    <line x1="266" y1="264" x2="278" y2="276"/>
+    <line x1="326" y1="214" x2="338" y2="226"/>
+    <line x1="376" y1="168" x2="388" y2="180"/>
+  </g>
 </svg>
