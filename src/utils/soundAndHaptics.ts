@@ -80,7 +80,7 @@ export function triggerChapterConfetti(reduceMotion: boolean): void {
       particleCount: 55,
       spread: 68,
       origin: { y: 0.7 },
-      colors: ['#10B981', '#7C5CFF', '#38BDF8', '#F8FAFC'],
+      colors: ['#38BDF8', '#10B981', '#6366F1', '#A855F7'],
       disableForReducedMotion: true,
     });
   } catch {

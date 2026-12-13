@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { ProgressCounter } from '../types';
 
 interface CounterBadgeProps {
@@ -8,9 +8,9 @@ interface CounterBadgeProps {
 }
 
 /**
- * Renders attempted/total everywhere in the app (Section 4):
- * - Both digits turn emerald green + check badge ONLY when attempted === total (and total > 0).
- * - Otherwise neutral ink so completion pops immediately.
+ * Renders attempted/total everywhere in the app:
+ * - Turns luminous emerald + check mark ONLY when attempted === total (and total > 0).
+ * - Uses crisp IBM Plex Mono tabular numerals.
  */
 export const CounterBadge: React.FC<CounterBadgeProps> = ({
   counter,
@@ -20,15 +20,15 @@ export const CounterBadge: React.FC<CounterBadgeProps> = ({
     size === 'lg'
       ? 'text-2xl'
       : size === 'sm'
-        ? 'text-base'
-        : 'text-xl';
+        ? 'text-[14px]'
+        : 'text-[18px]';
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-scoreboard font-bold leading-none whitespace-nowrap shrink-0 ${sizeClass} ${
+      className={`inline-flex items-center gap-1 font-mono-num font-bold leading-none whitespace-nowrap shrink-0 tracking-tight ${sizeClass} ${
         counter.isComplete
-          ? 'text-emerald-600 dark:text-emerald-400'
-          : 'text-slate-900 dark:text-slate-100'
+          ? 'text-emerald-700 dark:text-emerald-300'
+          : 'text-[#0B1221] dark:text-[#F1F5F9]'
       }`}
       aria-label={`${counter.attempted} of ${counter.total} attempted${counter.isComplete ? ', completed' : ''}`}
     >
@@ -36,8 +36,8 @@ export const CounterBadge: React.FC<CounterBadgeProps> = ({
       <span
         className={
           counter.isComplete
-            ? 'text-emerald-500/80 dark:text-emerald-400/80'
-            : 'text-slate-400 dark:text-slate-500'
+            ? 'text-emerald-600/70 dark:text-emerald-400/70 font-medium'
+            : 'text-slate-400 dark:text-slate-500 font-medium'
         }
       >
         /
@@ -45,17 +45,16 @@ export const CounterBadge: React.FC<CounterBadgeProps> = ({
       <span
         className={
           counter.isComplete
-            ? 'text-emerald-600 dark:text-emerald-400'
-            : 'text-slate-500 dark:text-slate-400'
+            ? 'text-emerald-700 dark:text-emerald-300'
+            : 'text-slate-500 dark:text-slate-400 font-semibold'
         }
       >
         {counter.total}
       </span>
       {counter.isComplete && (
-        <CheckCircle2
-          className={size === 'lg' ? 'w-5 h-5' : 'w-4 h-4'}
-          aria-hidden="true"
-        />
+        <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-[0_2px_8px_rgba(16,185,129,0.45)] ml-0.5">
+          <Check className="w-2.5 h-2.5 stroke-[3]" aria-hidden="true" />
+        </span>
       )}
     </span>
   );

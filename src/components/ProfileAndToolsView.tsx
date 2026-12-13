@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   AlertTriangle,
   Award,
@@ -101,7 +102,6 @@ export const ProfileAndToolsView: React.FC<ProfileAndToolsViewProps> = ({
     );
   }, [reviewQueue, reviewFlagFilter]);
 
-  // Study log last 7 days
   const recentStudyDays = useMemo(() => {
     const days: Array<{ label: string; questions: number; minutes: number }> = [];
     for (let i = 6; i >= 0; i--) {
@@ -196,19 +196,25 @@ export const ProfileAndToolsView: React.FC<ProfileAndToolsViewProps> = ({
     );
   };
 
+  const reduceMotion = state.settings.reduce_motion;
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Profile, Settings & Data Pipeline
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Offline storage · Backup/restore · Syllabus & owner review tools
+          <p className="font-mono-num text-[11px] font-bold uppercase tracking-[0.14em] text-sky-600 dark:text-sky-400">
+            Device Preferences & Archive Console
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#0B1221] dark:text-slate-50 mt-1 leading-tight">
+            Profile
+          </h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Offline storage · Backup & restore · Syllabus & owner review tools
           </p>
         </div>
 
-        <div className="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 self-start">
+        {/* Liquid Glass Segmented Switcher */}
+        <div className="liquid-segment-track inline-flex rounded-2xl p-1 gap-1 self-start">
           {(
             [
               { key: 'profile', label: 'Profile' },
@@ -220,575 +226,620 @@ export const ProfileAndToolsView: React.FC<ProfileAndToolsViewProps> = ({
               key={t.key}
               type="button"
               onClick={() => setSection(t.key)}
-              className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`min-h-[38px] px-4 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                 section === t.key
-                  ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300'
+                  ? 'bg-white/92 dark:bg-white/[0.16] text-[#0B1221] dark:text-white shadow-[0_2px_10px_-2px_rgba(14,165,233,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.25)]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-[#0B1221] dark:hover:text-slate-200'
               }`}
             >
               {t.label}
             </button>
           ))}
         </div>
-      </div>
+      </header>
 
       {statusMessage && (
-        <div className="rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/10 px-4 py-3 text-xs font-medium text-slate-900 dark:text-slate-100 flex items-center justify-between">
+        <div className="rounded-2xl bg-sky-500/[0.12] dark:bg-sky-500/[0.2] border border-sky-500/35 backdrop-blur-md px-4 py-3 text-xs font-semibold text-[#0B1221] dark:text-slate-50 flex items-center justify-between">
           <span>{statusMessage}</span>
           <button
             type="button"
             onClick={() => setStatusMessage(null)}
-            className="text-[#7C5CFF] font-bold ml-3"
+            className="text-sky-700 dark:text-sky-300 font-bold ml-3 hover:underline"
           >
             Dismiss
           </button>
         </div>
       )}
 
-      {/* SECTION 1: PROFILE, RANK, BADGES & STUDY LOG */}
-      {section === 'profile' && (
-        <div className="space-y-5">
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold text-[#7C5CFF]">
-                Level {gamification.level} · {gamification.rankTier}
-              </p>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
-                NEET UG Aspirant
-              </h3>
-              <p className="text-xs text-slate-500 mt-1 font-mono-num">
-                {gamification.xp} XP · {gamification.xpToNextLevel} XP to Level{' '}
-                {gamification.level + 1} · Best Combo {gamification.bestCombo}×
-              </p>
-              <div className="mt-3 w-full max-w-xs h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[#7C5CFF]"
-                  style={{ width: `${gamification.levelProgressPct}%` }}
-                />
+      <motion.div
+        key={section}
+        initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {/* SECTION 1: PROFILE, RANK, BADGES & STUDY LOG */}
+        {section === 'profile' && (
+          <div className="space-y-5">
+            <section className="liquid-hero-deck rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p className="font-mono-num text-xs font-bold uppercase tracking-[0.14em] text-sky-300">
+                  Level {gamification.level} · {gamification.rankTier}
+                </p>
+                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">
+                  NEET UG Aspirant
+                </h2>
+                <p className="font-mono-num text-xs text-slate-300 mt-1.5">
+                  {gamification.xp} XP · {gamification.xpToNextLevel} XP to Level{' '}
+                  {gamification.level + 1} · Best Combo {gamification.bestCombo}×
+                </p>
+                <div className="mt-3.5 w-full max-w-xs h-2.5 rounded-full bg-white/15 overflow-hidden shadow-inner">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400"
+                    style={{ width: `${gamification.levelProgressPct}%` }}
+                  />
+                </div>
               </div>
-            </div>
-            <PWAInstallButton />
-          </section>
+              <PWAInstallButton />
+            </section>
 
-          {/* Badges */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Award className="w-4 h-4 text-[#7C5CFF]" />
-              Arena Badges
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {gamification.badges.map((b) => (
-                <div
-                  key={b.id}
-                  className={`rounded-xl border p-4 ${
-                    b.unlocked
-                      ? 'border-emerald-500/50 bg-emerald-500/10'
-                      : 'border-slate-200 dark:border-slate-800 opacity-60'
-                  }`}
-                >
-                  <p className="text-sm font-bold text-slate-900 dark:text-white">
-                    {b.name}
-                  </p>
-                  <p className="text-xs text-slate-500 mt-1">{b.description}</p>
-                  <p
-                    className={`text-[11px] font-bold mt-2 ${
-                      b.unlocked ? 'text-emerald-500' : 'text-slate-400'
+            {/* Badges */}
+            <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <h2 className="font-display text-lg font-extrabold text-[#0B1221] dark:text-slate-50 flex items-center gap-2">
+                <Award className="w-5 h-5 text-sky-600 dark:text-sky-400" />
+                Arena Badges
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                {gamification.badges.map((b) => (
+                  <div
+                    key={b.id}
+                    className={`rounded-2xl p-4 transition-all ${
+                      b.unlocked
+                        ? 'bg-emerald-500/[0.11] dark:bg-emerald-500/[0.16] border border-emerald-500/35 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]'
+                        : 'glass-panel-sm opacity-75'
                     }`}
                   >
-                    {b.unlocked ? 'Unlocked' : 'Locked'}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* 7-Day Study Log */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              7-Day Study Log (Questions & Minutes)
-            </h3>
-            <div className="grid grid-cols-7 gap-2 items-end h-36 pt-4">
-              {recentStudyDays.map((d, i) => {
-                const hPct = Math.max(8, Math.round((d.questions / maxLogQ) * 100));
-                return (
-                  <div key={i} className="flex flex-col items-center gap-1.5 h-full justify-end">
-                    <span className="font-mono-num text-[10px] text-slate-500">
-                      {d.questions}
-                    </span>
-                    <div className="w-full max-w-[32px] bg-slate-100 dark:bg-slate-800 rounded-md h-24 flex items-end overflow-hidden">
-                      <div
-                        className={`w-full rounded-md ${
-                          d.questions >= state.settings.daily_goal_questions
-                            ? 'bg-emerald-500'
-                            : 'bg-[#7C5CFF]'
-                        }`}
-                        style={{ height: `${hPct}%` }}
-                      />
-                    </div>
-                    <span className="text-[11px] text-slate-500">{d.label}</span>
+                    <p className="font-display text-base font-extrabold text-[#0B1221] dark:text-slate-50">
+                      {b.name}
+                    </p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                      {b.description}
+                    </p>
+                    <p
+                      className={`font-mono-num text-[11px] font-bold uppercase mt-2.5 ${
+                        b.unlocked
+                          ? 'text-emerald-700 dark:text-emerald-300'
+                          : 'text-slate-400 dark:text-slate-500'
+                      }`}
+                    >
+                      {b.unlocked ? 'Unlocked' : 'Locked'}
+                    </p>
                   </div>
-                );
-              })}
-            </div>
-          </section>
-        </div>
-      )}
+                ))}
+              </div>
+            </section>
 
-      {/* SECTION 2: SETTINGS, ACCESSIBILITY, TARGET TIMES, BACKUP & RESET */}
-      {section === 'settings' && (
-        <div className="space-y-5">
-          {/* Theme & Accessibility */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Appearance & Accessibility
-            </h3>
+            {/* 7-Day Study Log */}
+            <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-3">
+              <h2 className="font-display text-lg font-extrabold text-[#0B1221] dark:text-slate-50">
+                7-Day Study Activity
+              </h2>
+              <div className="grid grid-cols-7 gap-2 items-end h-40 pt-4">
+                {recentStudyDays.map((d, i) => {
+                  const hPct = Math.max(8, Math.round((d.questions / maxLogQ) * 100));
+                  return (
+                    <div key={i} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                      <span className="font-mono-num text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                        {d.questions}
+                      </span>
+                      <div className="w-full max-w-[36px] bg-slate-900/[0.06] dark:bg-white/[0.08] border border-white/60 dark:border-white/15 rounded-xl h-24 flex items-end overflow-hidden shadow-inner">
+                        <div
+                          className={`w-full rounded-t-lg ${
+                            d.questions >= state.settings.daily_goal_questions
+                              ? 'bg-gradient-to-t from-emerald-500 to-teal-400'
+                              : 'bg-gradient-to-t from-indigo-500 via-blue-500 to-sky-400'
+                          }`}
+                          style={{ height: `${hPct}%` }}
+                        />
+                      </div>
+                      <span className="font-mono-num text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                        {d.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
+        )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                    Theme
-                  </p>
-                  <p className="text-xs text-slate-500">Dark Arena default or Light mode</p>
+        {/* SECTION 2: SETTINGS, ACCESSIBILITY, TARGET TIMES, BACKUP & RESET */}
+        {section === 'settings' && (
+          <div className="space-y-5">
+            {/* Theme & Accessibility */}
+            <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <h2 className="font-display text-lg font-extrabold text-[#0B1221] dark:text-slate-50">
+                Appearance & Accessibility
+              </h2>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold text-[#0B1221] dark:text-slate-50">
+                      Appearance
+                    </p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                      Daylight Opal or Midnight Borealis
+                    </p>
+                  </div>
+                  <div className="liquid-segment-track inline-flex rounded-xl p-1 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => onUpdateSettings({ theme: 'light' })}
+                      className={`min-h-[34px] px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
+                        state.settings.theme === 'light'
+                          ? 'bg-white/95 text-[#0B1221] shadow-sm'
+                          : 'text-slate-600 dark:text-slate-400'
+                      }`}
+                    >
+                      <Sun className="w-3.5 h-3.5 text-sky-500" /> Light
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onUpdateSettings({ theme: 'dark' })}
+                      className={`min-h-[34px] px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
+                        state.settings.theme === 'dark'
+                          ? 'bg-white/[0.18] text-white shadow-sm'
+                          : 'text-slate-600 dark:text-slate-400'
+                      }`}
+                    >
+                      <Moon className="w-3.5 h-3.5 text-indigo-400" /> Dark
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold text-[#0B1221] dark:text-slate-50">
+                      Question Font Size
+                    </p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                      15px / 17px / 19px
+                    </p>
+                  </div>
+                  <div className="liquid-segment-track inline-flex rounded-xl p-1 gap-1">
+                    {(['sm', 'md', 'lg'] as const).map((sz) => (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => onUpdateSettings({ font_size: sz })}
+                        className={`min-w-[38px] min-h-[34px] rounded-lg font-mono-num text-xs font-bold uppercase transition-all ${
+                          state.settings.font_size === sz
+                            ? 'bg-white/95 dark:bg-white/[0.18] text-[#0B1221] dark:text-white shadow-sm'
+                            : 'text-slate-600 dark:text-slate-400'
+                        }`}
+                      >
+                        {sz}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Liquid Glass Capsule Switches */}
+              <div className="divide-y divide-slate-900/[0.08] dark:divide-white/[0.08] pt-2">
+                {(
+                  [
+                    {
+                      key: 'include_out_of_syllabus',
+                      title: 'Include out-of-syllabus questions',
+                      desc: 'Add NEET 2026 removed topics (yellow) back into attempted/total counters and analytics',
+                    },
+                    {
+                      key: 'left_handed',
+                      title: 'Left-handed layout',
+                      desc: 'Mirrors option badges and primary quiz action controls for left-thumb comfort',
+                    },
+                    {
+                      key: 'reduce_motion',
+                      title: 'Reduce motion',
+                      desc: 'Disables confetti and transition animations',
+                    },
+                    {
+                      key: 'sound_effects',
+                      title: 'Sound effects',
+                      desc: 'Subtle synthesized feedback tones on submit',
+                    },
+                  ] as const
+                ).map((toggle) => {
+                  const checked = state.settings[toggle.key];
+                  return (
+                    <div
+                      key={toggle.key}
+                      className="py-3.5 flex items-center justify-between gap-4"
+                    >
+                      <div>
+                        <p className="text-sm font-bold text-[#0B1221] dark:text-slate-50">
+                          {toggle.title}
+                        </p>
+                        <p className="text-xs text-slate-600 dark:text-slate-400">
+                          {toggle.desc}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={checked}
+                        aria-label={toggle.title}
+                        onClick={() => onUpdateSettings({ [toggle.key]: !checked })}
+                        className={`relative inline-flex h-[30px] w-[54px] shrink-0 items-center rounded-full border transition-all duration-200 ${
+                          checked
+                            ? 'bg-gradient-to-r from-emerald-500 to-teal-400 border-emerald-300/60 shadow-[0_4px_14px_-2px_rgba(16,185,129,0.55),inset_0_1px_0_rgba(255,255,255,0.45)]'
+                            : 'bg-slate-900/[0.1] dark:bg-white/[0.1] border-white/70 dark:border-white/15 shadow-inner'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-[24px] w-[24px] rounded-full bg-white shadow-[0_2px_6px_rgba(15,23,42,0.24)] transform transition-transform duration-200 ${
+                            checked ? 'translate-x-[26px]' : 'translate-x-[3px]'
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Editable Target Times & Reminders */}
+            <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <h2 className="font-display text-lg font-extrabold text-[#0B1221] dark:text-slate-50">
+                Target Pace (seconds/question) & Daily Goal
+              </h2>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {SUBJECTS.map((subj: Subject) => (
+                  <label key={subj} className="block">
+                    <span className="font-mono-num text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                      {subj} target (sec)
+                    </span>
+                    <input
+                      type="number"
+                      min={15}
+                      max={240}
+                      value={state.settings.target_times_sec[subj]}
+                      onChange={(e) =>
+                        onUpdateSettings({
+                          target_times_sec: {
+                            ...state.settings.target_times_sec,
+                            [subj]: Math.max(15, Number(e.target.value) || 45),
+                          },
+                        })
+                      }
+                      className="liquid-input mt-1.5 w-full min-h-[42px] px-3 rounded-xl font-mono-num font-bold text-sm text-[#0B1221] dark:text-slate-50"
+                    />
+                  </label>
+                ))}
+                <label className="block">
+                  <span className="font-mono-num text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                    Daily Goal (Qs)
+                  </span>
+                  <input
+                    type="number"
+                    min={5}
+                    max={300}
+                    value={state.settings.daily_goal_questions}
+                    onChange={(e) =>
+                      onUpdateSettings({
+                        daily_goal_questions: Math.max(5, Number(e.target.value) || 30),
+                      })
+                    }
+                    className="liquid-input mt-1.5 w-full min-h-[42px] px-3 rounded-xl font-mono-num font-bold text-sm text-[#0B1221] dark:text-slate-50"
+                  />
+                </label>
+              </div>
+
+              <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-900/[0.08] dark:border-white/[0.08]">
+                <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
+                  <Bell className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                  <span>Daily practice nudge at</span>
+                  <input
+                    type="time"
+                    aria-label="Daily reminder time"
+                    value={state.settings.daily_reminder_time}
+                    onChange={(e) =>
+                      onUpdateSettings({ daily_reminder_time: e.target.value })
+                    }
+                    className="liquid-input px-2.5 py-1.5 rounded-xl font-mono-num font-bold text-[#0B1221] dark:text-slate-50"
+                  />
                 </div>
                 <button
                   type="button"
-                  onClick={() =>
-                    onUpdateSettings({
-                      theme: state.settings.theme === 'dark' ? 'light' : 'dark',
-                    })
-                  }
-                  className="min-h-[42px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-2 text-slate-800 dark:text-slate-100"
+                  onClick={() => void requestBrowserNotification()}
+                  className="min-h-[38px] px-4 rounded-xl liquid-btn-secondary text-xs font-bold"
                 >
-                  {state.settings.theme === 'dark' ? (
-                    <>
-                      <Moon className="w-4 h-4 text-[#7C5CFF]" /> Dark
-                    </>
-                  ) : (
-                    <>
-                      <Sun className="w-4 h-4 text-orange-500" /> Light
-                    </>
-                  )}
+                  Enable Reminders
                 </button>
               </div>
+            </section>
 
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                    Question Font Size
-                  </p>
-                  <p className="text-xs text-slate-500">15px / 17px / 19px</p>
-                </div>
-                <div className="inline-flex gap-1">
-                  {(['sm', 'md', 'lg'] as const).map((sz) => (
-                    <button
-                      key={sz}
-                      type="button"
-                      onClick={() => onUpdateSettings({ font_size: sz })}
-                      className={`min-w-[40px] min-h-[40px] rounded-lg text-xs font-bold uppercase border ${
-                        state.settings.font_size === sz
-                          ? 'bg-[#7C5CFF] border-[#7C5CFF] text-white'
-                          : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
-                      {sz}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
+            {/* Backup, Restore & Per-Chapter Reset */}
+            <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <h2 className="font-display text-lg font-extrabold text-[#0B1221] dark:text-slate-50">
+                Backup, Restore & Chapter Reset
+              </h2>
 
-            <div className="divide-y divide-slate-100 dark:divide-slate-800 pt-2">
-              {(
-                [
-                  {
-                    key: 'include_out_of_syllabus',
-                    title: 'Include out-of-syllabus questions',
-                    desc: 'Add NEET 2026 removed topics (yellow) back into attempted/total counters and analytics',
-                  },
-                  {
-                    key: 'left_handed',
-                    title: 'Left-handed layout',
-                    desc: 'Mirrors option badges and primary quiz action controls for left-thumb comfort',
-                  },
-                  {
-                    key: 'reduce_motion',
-                    title: 'Reduce motion',
-                    desc: 'Disables confetti and transition animations',
-                  },
-                  {
-                    key: 'sound_effects',
-                    title: 'Sound effects',
-                    desc: 'Subtle synthesized feedback tones on submit',
-                  },
-                ] as const
-              ).map((toggle) => {
-                const checked = state.settings[toggle.key];
-                return (
-                  <label
-                    key={toggle.key}
-                    className="py-3 flex items-center justify-between gap-4 cursor-pointer"
-                  >
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                        {toggle.title}
-                      </p>
-                      <p className="text-xs text-slate-500">{toggle.desc}</p>
-                    </div>
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={(e) =>
-                        onUpdateSettings({ [toggle.key]: e.target.checked })
-                      }
-                      className="w-5 h-5 rounded accent-[#7C5CFF] shrink-0"
-                    />
-                  </label>
-                );
-              })}
-            </div>
-          </section>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={handleExportBackup}
+                  className="min-h-[42px] px-5 rounded-2xl liquid-btn-primary text-xs font-bold inline-flex items-center gap-2"
+                >
+                  <Download className="w-4 h-4" />
+                  Export Progress JSON
+                </button>
 
-          {/* Editable Target Times & Reminders */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Target Pace (seconds/question) & Daily Goal
-            </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {SUBJECTS.map((subj: Subject) => (
-                <label key={subj} className="block">
-                  <span className="text-xs text-slate-500">{subj} target (sec)</span>
+                <label className="min-h-[42px] px-5 rounded-2xl liquid-btn-secondary text-xs font-bold inline-flex items-center gap-2 cursor-pointer">
+                  <Upload className="w-4 h-4" />
+                  Restore from JSON
                   <input
-                    type="number"
-                    min={15}
-                    max={240}
-                    value={state.settings.target_times_sec[subj]}
-                    onChange={(e) =>
-                      onUpdateSettings({
-                        target_times_sec: {
-                          ...state.settings.target_times_sec,
-                          [subj]: Math.max(15, Number(e.target.value) || 45),
-                        },
-                      })
-                    }
-                    className="mt-1 w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 font-mono-num text-sm text-slate-900 dark:text-white"
+                    type="file"
+                    accept="application/json"
+                    onChange={(e) => void handleImportBackupFile(e)}
+                    className="sr-only"
                   />
                 </label>
-              ))}
-              <label className="block">
-                <span className="text-xs text-slate-500">Daily Goal (Qs)</span>
-                <input
-                  type="number"
-                  min={5}
-                  max={300}
-                  value={state.settings.daily_goal_questions}
-                  onChange={(e) =>
-                    onUpdateSettings({
-                      daily_goal_questions: Math.max(5, Number(e.target.value) || 30),
-                    })
-                  }
-                  className="mt-1 w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 font-mono-num text-sm text-slate-900 dark:text-white"
-                />
-              </label>
-            </div>
-
-            <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
-                <Bell className="w-4 h-4 text-[#7C5CFF] shrink-0" />
-                <span>Daily practice nudge at</span>
-                <input
-                  type="time"
-                  aria-label="Daily reminder time"
-                  value={state.settings.daily_reminder_time}
-                  onChange={(e) =>
-                    onUpdateSettings({ daily_reminder_time: e.target.value })
-                  }
-                  className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 font-mono-num"
-                />
               </div>
-              <button
-                type="button"
-                onClick={() => void requestBrowserNotification()}
-                className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200"
-              >
-                Enable Reminders
-              </button>
-            </div>
-          </section>
 
-          {/* Backup, Restore & Per-Chapter Reset (Section 8 & 12) */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Backup, Restore & Chapter Reset
-            </h3>
-
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={handleExportBackup}
-                className="min-h-[44px] px-4 rounded-xl bg-[#7C5CFF] hover:bg-[#6A48F5] text-white text-xs font-semibold inline-flex items-center gap-2"
-              >
-                <Download className="w-4 h-4" />
-                Export Progress JSON
-              </button>
-
-              <label className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#7C5CFF] text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-2 cursor-pointer">
-                <Upload className="w-4 h-4" />
-                Restore from JSON
-                <input
-                  type="file"
-                  accept="application/json"
-                  onChange={(e) => void handleImportBackupFile(e)}
-                  className="sr-only"
-                />
-              </label>
-            </div>
-
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center gap-3">
-              <select
-                aria-label="Choose chapter to reset"
-                value={resetChapterId}
-                onChange={(e) => setResetChapterId(e.target.value)}
-                className="flex-1 min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200"
-              >
-                {CHAPTERS.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.subject} · {c.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => setConfirmResetOpen(true)}
-                className="min-h-[42px] px-4 rounded-xl border border-rose-500/50 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                Reset Chapter Progress
-              </button>
-            </div>
-          </section>
-        </div>
-      )}
-
-      {/* SECTION 3: DEVELOPER DATA PIPELINE, VALIDATION, GAP REPORT, REVIEW QUEUE & ERROR REPORTS */}
-      {section === 'pipeline' && (
-        <div className="space-y-5">
-          {/* Validation Script Live Report (Section 2) */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 space-y-3">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <ShieldCheck
-                  className={`w-4 h-4 ${
-                    validationReport.passed ? 'text-emerald-500' : 'text-rose-500'
-                  }`}
-                />
-                Question Bank Validation Report
-              </h3>
-              <span
-                className={`text-xs font-bold ${
-                  validationReport.passed ? 'text-emerald-500' : 'text-rose-500'
-                }`}
-              >
-                {validationReport.passed
-                  ? `PASS · ${validationReport.totalQuestions} Qs verified`
-                  : `FAIL · ${validationReport.errors.length} error(s)`}
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-2 text-xs">
-              {SUBJECTS.map((s) => (
-                <div
-                  key={s}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 p-3"
+              <div className="pt-4 border-t border-slate-900/[0.08] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center gap-3">
+                <select
+                  aria-label="Choose chapter to reset"
+                  value={resetChapterId}
+                  onChange={(e) => setResetChapterId(e.target.value)}
+                  className="liquid-input flex-1 min-h-[42px] px-3 rounded-xl text-xs font-semibold text-[#0B1221] dark:text-slate-100"
                 >
-                  <p className="text-slate-500">{s}</p>
-                  <p className="font-scoreboard text-xl font-bold text-slate-900 dark:text-white">
-                    {validationReport.subjectTotals[s]} Qs
-                  </p>
-                  <p className="text-[11px] text-emerald-500">
-                    Chapter sum: {validationReport.chapterSumTotals[s]}
-                  </p>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-slate-500">
-              Checks 4 options, valid official key (unless dropped), option explanations, unique IDs & paper slots, asset paths, chapter=subject sums, and near-duplicate wording ({validationReport.nearDuplicates.length} flagged).
-            </p>
-          </section>
-
-          {/* Manual Chapter Review Queue (Owner Tool, Section 2 & 10) */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Wrench className="w-4 h-4 text-[#7C5CFF]" />
-                Owner Manual Review Queue ({reviewQueue.length})
-              </h3>
-              <select
-                aria-label="Filter review queue by flag"
-                value={reviewFlagFilter}
-                onChange={(e) => {
-                  setReviewFlagFilter(e.target.value);
-                  setReviewLimit(15);
-                }}
-                className="min-h-[38px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-700 dark:text-slate-200"
-              >
-                <option value="all">All flags ({reviewQueue.length})</option>
-                <option value="missing_answer_key">Missing answer key</option>
-                <option value="no_options">Missing options / OCR split</option>
-                <option value="figure_or_structure">Figure / structure image</option>
-                <option value="odd_chars">Odd OCR characters</option>
-                <option value="mixed_numeric_options">Mixed numeric options</option>
-              </select>
-            </div>
-            <p className="text-xs text-slate-500">
-              Questions with tag confidence &lt; 0.85, two-pass chapter disagreement, syllabus_status=&quot;needs_review&quot;, or OCR/book review flags. Showing {Math.min(reviewLimit, filteredReviewQueue.length)} of {filteredReviewQueue.length}.
-            </p>
-
-            {filteredReviewQueue.length === 0 ? (
-              <p className="text-xs text-emerald-500 font-semibold flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4" /> No matching items in review queue!
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {filteredReviewQueue.slice(0, reviewLimit).map((q) => (
-                  <ReviewQueueCard
-                    key={q.id}
-                    question={q}
-                    onConfirm={onReviewQuestionUpdate}
-                  />
-                ))}
-                {filteredReviewQueue.length > reviewLimit && (
-                  <button
-                    type="button"
-                    onClick={() => setReviewLimit((n) => n + 20)}
-                    className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-800 hover:border-[#7C5CFF] text-xs font-semibold text-slate-700 dark:text-slate-200"
-                  >
-                    Load 20 more ({filteredReviewQueue.length - reviewLimit} remaining)
-                  </button>
-                )}
+                  {CHAPTERS.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.subject} · {c.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setConfirmResetOpen(true)}
+                  className="min-h-[42px] px-4 rounded-xl border border-rose-500/45 bg-rose-500/12 hover:bg-rose-500 text-rose-700 dark:text-rose-300 hover:text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Reset Chapter Progress
+                </button>
               </div>
-            )}
-          </section>
+            </section>
+          </div>
+        )}
 
-          {/* JSON Batch Importer (Section 3 & 13) */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Database className="w-4 h-4 text-[#7C5CFF]" />
-              Import Verified Paper Batch (JSON)
-            </h3>
-            <p className="text-xs text-slate-500">
-              Paste a validated JSON array of official NTA/CBSE QuestionRecord objects. Runs the full validation script before committing to IndexedDB.
-            </p>
-            <textarea
-              rows={4}
-              value={importJsonText}
-              onChange={(e) => setImportJsonText(e.target.value)}
-              placeholder='[{ "id": "neet-2024-q001", "exam": "NEET-UG", "year": 2024, ... }]'
-              className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 font-mono-num text-xs text-slate-800 dark:text-slate-200"
-            />
-            <button
-              type="button"
-              disabled={!importJsonText.trim()}
-              onClick={handleBatchImportSubmit}
-              className="min-h-[42px] px-4 rounded-xl bg-[#7C5CFF] disabled:opacity-40 text-white text-xs font-semibold"
-            >
-              Validate & Import Batch
-            </button>
-          </section>
+        {/* SECTION 3: DEVELOPER DATA PIPELINE */}
+        {section === 'pipeline' && (
+          <div className="space-y-5">
+            {/* Validation Script Live Report */}
+            <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <h2 className="font-display text-lg font-extrabold text-[#0B1221] dark:text-slate-50 flex items-center gap-2">
+                  <ShieldCheck
+                    className={`w-5 h-5 ${
+                      validationReport.passed
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-rose-600 dark:text-rose-400'
+                    }`}
+                  />
+                  Question Bank Validation Report
+                </h2>
+                <span
+                  className={`font-mono-num text-xs font-bold ${
+                    validationReport.passed
+                      ? 'text-emerald-700 dark:text-emerald-300'
+                      : 'text-rose-600 dark:text-rose-400'
+                  }`}
+                >
+                  {validationReport.passed
+                    ? `PASS · ${validationReport.totalQuestions} Qs verified`
+                    : `FAIL · ${validationReport.errors.length} error(s)`}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-3 text-xs">
+                {SUBJECTS.map((s) => (
+                  <div
+                    key={s}
+                    className="glass-panel-sm rounded-2xl p-3.5"
+                  >
+                    <p className="font-mono-num text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      {s}
+                    </p>
+                    <p className="font-scoreboard text-2xl font-extrabold text-[#0B1221] dark:text-slate-50 mt-0.5">
+                      {validationReport.subjectTotals[s]} Qs
+                    </p>
+                    <p className="font-mono-num text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                      Chapter sum: {validationReport.chapterSumTotals[s]}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Checks 4 options, valid official key (unless dropped), option explanations, unique IDs & paper slots, asset paths, chapter=subject sums, and near-duplicate wording ({validationReport.nearDuplicates.length} flagged).
+              </p>
+            </section>
 
-          {/* Error Reports List (Exportable, Section 6) */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <FileWarning className="w-4 h-4 text-rose-500" />
-                Reported Question Errors ({state.errorReports.length})
-              </h3>
+            {/* Manual Chapter Review Queue */}
+            <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-3.5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <h2 className="font-display text-lg font-extrabold text-[#0B1221] dark:text-slate-50 flex items-center gap-2">
+                  <Wrench className="w-5 h-5 text-sky-600 dark:text-sky-400" />
+                  Owner Manual Review Queue ({reviewQueue.length})
+                </h2>
+                <select
+                  aria-label="Filter review queue by flag"
+                  value={reviewFlagFilter}
+                  onChange={(e) => {
+                    setReviewFlagFilter(e.target.value);
+                    setReviewLimit(15);
+                  }}
+                  className="liquid-input min-h-[38px] px-3 rounded-xl text-xs font-semibold text-[#0B1221] dark:text-slate-100"
+                >
+                  <option value="all">All flags ({reviewQueue.length})</option>
+                  <option value="missing_answer_key">Missing answer key</option>
+                  <option value="no_options">Missing options / OCR split</option>
+                  <option value="figure_or_structure">Figure / structure image</option>
+                  <option value="odd_chars">Odd OCR characters</option>
+                  <option value="mixed_numeric_options">Mixed numeric options</option>
+                </select>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Questions with tag confidence &lt; 0.85, two-pass chapter disagreement, syllabus_status=&quot;needs_review&quot;, or OCR/book review flags. Showing {Math.min(reviewLimit, filteredReviewQueue.length)} of {filteredReviewQueue.length}.
+              </p>
+
+              {filteredReviewQueue.length === 0 ? (
+                <p className="text-xs text-emerald-700 dark:text-emerald-300 font-bold flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4" /> No matching items in review queue!
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {filteredReviewQueue.slice(0, reviewLimit).map((q) => (
+                    <ReviewQueueCard
+                      key={q.id}
+                      question={q}
+                      onConfirm={onReviewQuestionUpdate}
+                    />
+                  ))}
+                  {filteredReviewQueue.length > reviewLimit && (
+                    <button
+                      type="button"
+                      onClick={() => setReviewLimit((n) => n + 20)}
+                      className="w-full min-h-[42px] rounded-2xl liquid-btn-secondary text-xs font-bold"
+                    >
+                      Load 20 more ({filteredReviewQueue.length - reviewLimit} remaining)
+                    </button>
+                  )}
+                </div>
+              )}
+            </section>
+
+            {/* JSON Batch Importer */}
+            <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-3">
+              <h2 className="font-display text-lg font-extrabold text-[#0B1221] dark:text-slate-50 flex items-center gap-2">
+                <Database className="w-5 h-5 text-sky-600 dark:text-sky-400" />
+                Import Verified Paper Batch (JSON)
+              </h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Paste a validated JSON array of official NTA/CBSE QuestionRecord objects. Runs the full validation script before committing to IndexedDB.
+              </p>
+              <textarea
+                rows={4}
+                value={importJsonText}
+                onChange={(e) => setImportJsonText(e.target.value)}
+                placeholder='[{ "id": "neet-2024-q001", "exam": "NEET-UG", "year": 2024, ... }]'
+                className="liquid-input w-full p-3.5 rounded-2xl font-mono-num text-xs text-[#0B1221] dark:text-slate-100 placeholder:text-slate-500"
+              />
               <button
                 type="button"
-                disabled={state.errorReports.length === 0}
-                onClick={handleExportErrorReports}
-                className="min-h-[38px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 disabled:opacity-40 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                disabled={!importJsonText.trim()}
+                onClick={handleBatchImportSubmit}
+                className="min-h-[42px] px-5 rounded-2xl liquid-btn-primary disabled:opacity-40 text-xs font-bold"
               >
-                Export JSON
+                Validate & Import Batch
               </button>
-            </div>
-            {state.errorReports.length === 0 ? (
-              <p className="text-xs text-slate-500">
-                No user error reports filed yet. Use the Flag icon inside any question screen to log one.
-              </p>
-            ) : (
-              <ul className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
-                {state.errorReports.map((r) => (
-                  <li key={r.id} className="py-2.5">
-                    <span className="font-mono-num font-bold text-rose-500">
-                      {r.question_id}
-                    </span>{' '}
-                    · {r.note}{' '}
-                    <span className="text-slate-400">
-                      ({new Date(r.created_at).toLocaleDateString()})
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+            </section>
 
-          {/* Official 2010–2026 Gap Report (Section 2) */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-[#7C5CFF]" />
-              2010–2026 Official Paper Archive Gap Report ({gapReport.length} Papers)
-            </h3>
-            <p className="text-xs text-slate-500">
-              Tracks missing official questions so zero papers are filled with guesses. Sample seed items are counted separately from official verified records.
-            </p>
-            <div className="overflow-x-auto max-h-80 overflow-y-auto">
-              <table className="w-full text-xs border-collapse">
-                <thead className="sticky top-0 bg-white dark:bg-[#111827] border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                  <tr>
-                    <th className="text-left py-2 pr-3">Paper</th>
-                    <th className="text-right px-2 py-2">Imported</th>
-                    <th className="text-right px-2 py-2">Sample</th>
-                    <th className="text-right px-2 py-2">Missing</th>
-                    <th className="text-right pl-2 py-2">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
-                  {gapReport.map((g) => (
-                    <tr key={g.paper_id}>
-                      <td className="py-2 pr-3 font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">
-                        {g.title}
-                      </td>
-                      <td className="px-2 py-2 text-right font-mono-num">
-                        {g.present_questions}/{g.expected_questions}
-                      </td>
-                      <td className="px-2 py-2 text-right font-mono-num text-[#7C5CFF]">
-                        {g.sample_count}
-                      </td>
-                      <td className="px-2 py-2 text-right font-mono-num text-rose-500">
-                        {g.missing_count}
-                      </td>
-                      <td className="pl-2 py-2 text-right capitalize font-semibold text-slate-500">
-                        {g.status.replace('_', ' ')}
-                      </td>
-                    </tr>
+            {/* Error Reports List */}
+            <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-lg font-extrabold text-[#0B1221] dark:text-slate-50 flex items-center gap-2">
+                  <FileWarning className="w-5 h-5 text-rose-500 dark:text-rose-400" />
+                  Reported Question Errors ({state.errorReports.length})
+                </h2>
+                <button
+                  type="button"
+                  disabled={state.errorReports.length === 0}
+                  onClick={handleExportErrorReports}
+                  className="min-h-[36px] px-4 rounded-xl liquid-btn-secondary disabled:opacity-40 text-xs font-bold"
+                >
+                  Export JSON
+                </button>
+              </div>
+              {state.errorReports.length === 0 ? (
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  No user error reports filed yet. Use the Flag icon inside any question screen to log one.
+                </p>
+              ) : (
+                <ul className="divide-y divide-slate-900/[0.08] dark:divide-white/[0.08] text-xs">
+                  {state.errorReports.map((r) => (
+                    <li key={r.id} className="py-2.5 text-[#0B1221] dark:text-slate-100">
+                      <span className="font-mono-num font-bold text-rose-600 dark:text-rose-400">
+                        {r.question_id}
+                      </span>{' '}
+                      · {r.note}{' '}
+                      <span className="text-slate-500 dark:text-slate-400">
+                        ({new Date(r.created_at).toLocaleDateString()})
+                      </span>
+                    </li>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-      )}
+                </ul>
+              )}
+            </section>
 
-      {/* Confirmation Modal for Per-Chapter Progress Reset (Section 8) */}
+            {/* Official 2010–2026 Gap Report */}
+            <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-3">
+              <h2 className="font-display text-lg font-extrabold text-[#0B1221] dark:text-slate-50 flex items-center gap-2">
+                <AlertTriangle className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                2010–2026 Official Paper Archive Gap Report ({gapReport.length} Papers)
+              </h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Tracks missing official questions so zero papers are filled with guesses. Sample seed items are counted separately from official verified records.
+              </p>
+              <div className="overflow-x-auto max-h-80 overflow-y-auto rounded-2xl border border-slate-900/[0.08] dark:border-white/[0.1]">
+                <table className="w-full text-xs border-collapse">
+                  <thead className="sticky top-0 bg-[#EEF5FC]/95 dark:bg-[#0D162A]/95 backdrop-blur-md border-b border-slate-900/12 dark:border-white/15 text-slate-600 dark:text-slate-300">
+                    <tr>
+                      <th className="text-left py-2.5 px-3 font-bold">Paper</th>
+                      <th className="text-right px-2 py-2.5 font-bold">Imported</th>
+                      <th className="text-right px-2 py-2.5 font-bold">Sample</th>
+                      <th className="text-right px-2 py-2.5 font-bold">Missing</th>
+                      <th className="text-right px-3 py-2.5 font-bold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-900/[0.07] dark:divide-white/[0.08]">
+                    {gapReport.map((g) => (
+                      <tr key={g.paper_id}>
+                        <td className="py-2 px-3 font-semibold text-[#0B1221] dark:text-slate-100 whitespace-nowrap">
+                          {g.title}
+                        </td>
+                        <td className="px-2 py-2 text-right font-mono-num text-[#0B1221] dark:text-slate-100">
+                          {g.present_questions}/{g.expected_questions}
+                        </td>
+                        <td className="px-2 py-2 text-right font-mono-num text-sky-600 dark:text-sky-400">
+                          {g.sample_count}
+                        </td>
+                        <td className="px-2 py-2 text-right font-mono-num text-rose-600 dark:text-rose-400">
+                          {g.missing_count}
+                        </td>
+                        <td className="px-3 py-2 text-right capitalize font-semibold text-slate-600 dark:text-slate-400">
+                          {g.status.replace('_', ' ')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        )}
+      </motion.div>
+
+      {/* Confirmation Modal for Per-Chapter Progress Reset */}
       {confirmResetOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+        <div className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-3xl glass-panel p-6 space-y-4">
+            <h3 className="font-display text-lg font-extrabold text-[#0B1221] dark:text-slate-50">
               Reset Chapter Progress?
             </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               This will permanently remove your attempt history and resume pointer for{' '}
-              <strong>
+              <strong className="text-[#0B1221] dark:text-white">
                 {CHAPTERS.find((c) => c.id === resetChapterId)?.name}
               </strong>
               . Export a JSON backup first if you want to keep a copy.
@@ -797,7 +848,7 @@ export const ProfileAndToolsView: React.FC<ProfileAndToolsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmResetOpen(false)}
-                className="min-h-[42px] px-4 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300"
+                className="min-h-[40px] px-4 rounded-xl liquid-btn-secondary text-xs font-bold"
               >
                 Cancel
               </button>
@@ -808,7 +859,7 @@ export const ProfileAndToolsView: React.FC<ProfileAndToolsViewProps> = ({
                   setConfirmResetOpen(false);
                   setStatusMessage('Chapter progress reset cleanly.');
                 }}
-                className="min-h-[42px] px-4 rounded-xl bg-rose-600 text-white text-xs font-semibold"
+                className="min-h-[40px] px-5 rounded-xl liquid-btn-primary text-xs font-bold"
               >
                 Confirm Reset
               </button>
@@ -830,9 +881,9 @@ const ReviewQueueCard: React.FC<{
   );
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
-      <div className="text-xs text-slate-500 flex flex-wrap gap-2">
-        <span className="font-mono-num font-bold text-slate-800 dark:text-slate-200">
+    <div className="glass-panel-sm rounded-2xl p-4 space-y-3">
+      <div className="font-mono-num text-xs text-slate-600 dark:text-slate-400 flex flex-wrap gap-2">
+        <span className="font-bold text-[#0B1221] dark:text-slate-50">
           {question.id}
         </span>
         <span>·</span>
@@ -840,7 +891,7 @@ const ReviewQueueCard: React.FC<{
         {question.pass_two_chapter_id && question.pass_two_chapter_id !== question.chapter_id && (
           <>
             <span>·</span>
-            <span className="text-rose-500 font-semibold">
+            <span className="text-rose-600 dark:text-rose-400 font-bold">
               Pass-2 suggested: {question.pass_two_chapter_id}
             </span>
           </>
@@ -848,20 +899,22 @@ const ReviewQueueCard: React.FC<{
         {question.syllabus_status === 'needs_review' && (
           <>
             <span>·</span>
-            <span className="text-[#7C5CFF] font-semibold">Syllabus needs review</span>
+            <span className="text-sky-600 dark:text-sky-400 font-bold">
+              Syllabus needs review
+            </span>
           </>
         )}
         {question.needs_review_flags && question.needs_review_flags.length > 0 && (
           <>
             <span>·</span>
-            <span className="text-rose-500 font-semibold">
+            <span className="text-rose-600 dark:text-rose-400 font-bold">
               Flags: {question.needs_review_flags.join(', ')}
             </span>
           </>
         )}
       </div>
 
-      <p className="text-sm text-slate-900 dark:text-slate-100">
+      <p className="text-sm font-medium text-[#0B1221] dark:text-slate-100">
         <MathText text={question.text} />
       </p>
 
@@ -870,7 +923,7 @@ const ReviewQueueCard: React.FC<{
           aria-label={`Assign chapter for ${question.id}`}
           value={chapterId}
           onChange={(e) => setChapterId(e.target.value)}
-          className="flex-1 min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200"
+          className="liquid-input flex-1 min-h-[38px] px-3 rounded-xl text-xs font-semibold text-[#0B1221] dark:text-slate-100"
         >
           {[...CHAPTERS, ...REMOVED_LEGACY_CHAPTERS]
             .filter((c) => c.subject === question.subject)
@@ -885,7 +938,7 @@ const ReviewQueueCard: React.FC<{
           aria-label={`Syllabus status for ${question.id}`}
           value={syllabusStatus}
           onChange={(e) => setSyllabusStatus(e.target.value as SyllabusStatus)}
-          className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200"
+          className="liquid-input min-h-[38px] px-3 rounded-xl text-xs font-semibold text-[#0B1221] dark:text-slate-100"
         >
           <option value="in_2026">In 2026 Syllabus</option>
           <option value="out_of_2026">Out of 2026 Syllabus (Yellow)</option>
@@ -894,7 +947,7 @@ const ReviewQueueCard: React.FC<{
         <button
           type="button"
           onClick={() => onConfirm(question.id, chapterId, syllabusStatus)}
-          className="min-h-[40px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold whitespace-nowrap"
+          className="min-h-[38px] px-4 rounded-xl liquid-btn-emerald text-xs font-bold whitespace-nowrap"
         >
           Mark Reviewed
         </button>

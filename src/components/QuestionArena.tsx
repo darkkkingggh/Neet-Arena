@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   AlertTriangle,
   Bookmark,
@@ -122,7 +123,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
   const isDeferred = Boolean(config.deferredFeedback);
   const currentQ = sessionQuestions[currentIdx];
 
-  // Live timer that pauses automatically when document goes into background (Section 7)
+  // Live timer that pauses automatically when document goes into background
   useEffect(() => {
     if (!currentQ) return;
     const isLocked = !isDeferred && Boolean(submittedAttemptsByQ[currentQ.id]);
@@ -161,15 +162,23 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
 
   if (!currentQ) {
     return (
-      <div className="p-8 text-center">
-        <p className="text-slate-500">No questions available for this session.</p>
-        <button
-          type="button"
-          onClick={onExit}
-          className="mt-4 px-4 py-2 rounded-xl bg-[#7C5CFF] text-white text-sm font-semibold"
-        >
-          Go Back
-        </button>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-8 text-center">
+        <div className="aurora-backdrop" aria-hidden="true">
+          <div className="aurora-ribbon aurora-ribbon-1" />
+          <div className="aurora-ribbon aurora-ribbon-2" />
+        </div>
+        <div className="relative z-10 glass-panel rounded-3xl p-8 max-w-sm w-full">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            No questions available for this session.
+          </p>
+          <button
+            type="button"
+            onClick={onExit}
+            className="mt-4 px-5 py-2.5 rounded-2xl liquid-btn-primary text-sm font-semibold"
+          >
+            Go Back
+          </button>
+        </div>
       </div>
     );
   }
@@ -246,7 +255,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
       playFeedbackTone('wrong', settings.sound_effects);
       triggerHaptic([30, 30, 30]);
     }
-    window.setTimeout(() => setFlashState('none'), 260);
+    window.setTimeout(() => setFlashState('none'), 240);
   };
 
   const handleSkipCurrent = () => {
@@ -320,15 +329,14 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
         ? 'text-[19px] leading-relaxed'
         : 'text-[17px] leading-relaxed';
 
-  // Pace bar color: Emerald within target, Orange up to 1.35x target, Crimson Red > 1.35x
-  // (Deliberately avoids yellow so warm yellow remains 100% exclusive to out-of-syllabus!)
+  // Pace bar gradient: Emerald within target, Sky-Indigo approaching limit, Rose over 1.35x (never yellow)
   const pacePct = Math.min(100, Math.round((elapsedSec / Math.max(1, targetSec)) * 100));
   const paceColor =
     elapsedSec <= targetSec
-      ? 'bg-emerald-500'
+      ? 'bg-gradient-to-r from-emerald-400 to-teal-500'
       : elapsedSec <= targetSec * 1.35
-        ? 'bg-orange-500'
-        : 'bg-rose-500';
+        ? 'bg-gradient-to-r from-sky-400 to-indigo-500'
+        : 'bg-gradient-to-r from-rose-500 to-pink-500';
 
   const formatTimer = (sec: number) => {
     const m = Math.floor(sec / 60);
@@ -345,33 +353,40 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 bg-[#F6F8FC] dark:bg-[#090D16] flex flex-col overflow-hidden transition-colors duration-200 ${
+      className={`fixed inset-0 z-50 flex flex-col overflow-hidden text-[#0B1221] dark:text-[#F1F5F9] transition-all duration-200 ${
         flashState === 'correct'
-          ? 'ring-4 ring-inset ring-emerald-500/60'
+          ? 'ring-4 ring-inset ring-emerald-400/70'
           : flashState === 'wrong'
-            ? 'ring-4 ring-inset ring-rose-500/60'
+            ? 'ring-4 ring-inset ring-rose-500/70'
             : ''
       }`}
     >
-      {/* Distraction-free Arena Header */}
-      <header className="shrink-0 h-14 px-3 sm:px-6 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0D1322]/95 backdrop-blur-md flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+      {/* Living Aurora Backdrop behind Arena */}
+      <div className="aurora-backdrop" aria-hidden="true">
+        <div className="aurora-ribbon aurora-ribbon-1" />
+        <div className="aurora-ribbon aurora-ribbon-2" />
+        <div className="aurora-ribbon aurora-ribbon-3" />
+      </div>
+
+      {/* Liquid Glass Cockpit Header */}
+      <header className="relative z-10 shrink-0 h-16 px-3 sm:px-6 liquid-glass-bar border-b flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onExit}
             aria-label="Exit quiz"
-            className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="w-9 h-9 rounded-xl liquid-btn-secondary flex items-center justify-center shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
           <div className="min-w-0">
-            <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+            <p className="font-display text-sm font-bold text-[#0B1221] dark:text-white truncate">
               {config.title}
             </p>
             <p className="font-mono-num text-[11px] text-slate-500 dark:text-slate-400">
-              Q {currentIdx + 1} / {sessionQuestions.length}
+              Q {String(currentIdx + 1).padStart(2, '0')} / {String(sessionQuestions.length).padStart(2, '0')}
               {combo >= 2 && !isDeferred && (
-                <span className="ml-2 text-emerald-500 font-semibold">
+                <span className="ml-2 text-emerald-600 dark:text-emerald-300 font-bold">
                   · {combo}x Combo
                 </span>
               )}
@@ -380,17 +395,17 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {/* Live per-question timer */}
+          {/* Frosted Precision Stopwatch */}
           <div
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-panel-sm"
             title={`Target pace: ${targetSec}s`}
           >
             <Clock className="w-3.5 h-3.5 text-slate-400" />
             <span
-              className={`font-scoreboard text-base font-bold ${
+              className={`font-mono-num text-sm font-bold ${
                 elapsedSec > targetSec
-                  ? 'text-rose-500'
-                  : 'text-slate-900 dark:text-white'
+                  ? 'text-rose-600 dark:text-rose-400'
+                  : 'text-[#0B1221] dark:text-white'
               }`}
             >
               {formatTimer(elapsedSec)}
@@ -399,21 +414,28 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
 
           {/* Total countdown ring for timed modes */}
           {remainingTotalSec !== null && totalRingPct !== null && (
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#7C5CFF]/40 bg-[#7C5CFF]/10">
-              <svg className="w-5 h-5 -rotate-90" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-slate-300 dark:text-slate-700" />
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/40 backdrop-blur-md">
+              <svg className="w-4 h-4 -rotate-90" viewBox="0 0 24 24" aria-hidden="true">
                 <circle
                   cx="12"
                   cy="12"
                   r="9"
                   fill="none"
-                  stroke="#7C5CFF"
+                  stroke="rgba(148,163,184,0.3)"
+                  strokeWidth="2.5"
+                />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  fill="none"
+                  stroke="#0EA5E9"
                   strokeWidth="2.5"
                   strokeDasharray={56.5}
                   strokeDashoffset={56.5 - (totalRingPct / 100) * 56.5}
                 />
               </svg>
-              <span className="font-scoreboard text-base font-bold text-[#7C5CFF]">
+              <span className="font-mono-num text-sm font-bold text-sky-700 dark:text-sky-300">
                 {formatTimer(remainingTotalSec)}
               </span>
             </div>
@@ -424,7 +446,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
             type="button"
             onClick={() => setShowPalette(true)}
             aria-label="Open question palette"
-            className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-[#7C5CFF]"
+            className="w-9 h-9 rounded-xl liquid-btn-secondary flex items-center justify-center"
           >
             <Grid className="w-4 h-4" />
           </button>
@@ -432,15 +454,15 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
           <button
             type="button"
             onClick={handleFinishQuiz}
-            className="min-h-[40px] px-3 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold whitespace-nowrap"
+            className="min-h-[36px] px-4 rounded-xl liquid-btn-primary text-xs font-semibold whitespace-nowrap"
           >
             Finish
           </button>
         </div>
       </header>
 
-      {/* Thin live pace bar */}
-      <div className="h-1 w-full bg-slate-200 dark:bg-slate-800 shrink-0">
+      {/* Live Aurora Pace Bar */}
+      <div className="relative z-10 h-1 w-full bg-slate-900/[0.06] dark:bg-white/10 shrink-0">
         <div
           className={`h-full transition-all duration-300 ${paceColor}`}
           style={{ width: `${pacePct}%` }}
@@ -448,13 +470,19 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
       </div>
 
       {/* Main Scrollable Question Body */}
-      <main className="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
-        <div className="max-w-3xl mx-auto space-y-4 pb-8">
-          {/* Yellow Out-of-Syllabus Banner (Section 10) */}
+      <main className="relative z-10 flex-1 overflow-y-auto px-4 sm:px-6 py-6">
+        <motion.div
+          key={currentQ.id}
+          initial={settings.reduce_motion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-3xl mx-auto space-y-4 pb-8"
+        >
+          {/* Yellow Out-of-Syllabus Banner */}
           {isOos && (
             <div
               role="note"
-              className="rounded-xl border oos-surface px-4 py-3 flex items-start gap-3 text-xs"
+              className="rounded-2xl border oos-surface px-4 py-3 flex items-start gap-3 text-xs"
             >
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
@@ -466,10 +494,10 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
             </div>
           )}
 
-          {/* Metadata header line (clean unboxed text per zero-pill discipline) */}
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-bold text-slate-900 dark:text-slate-100">
+          {/* Clean Unboxed Metadata Line + Utility Icons */}
+          <div className="flex items-center justify-between gap-2 flex-wrap px-1">
+            <div className="flex items-center gap-2 flex-wrap font-mono-num text-xs text-slate-600 dark:text-slate-300">
+              <span className="font-bold text-[#0B1221] dark:text-white">
                 {currentQ.exam} {currentQ.year}
                 {currentQ.paper_variant !== 'main' ? ` ${currentQ.paper_variant}` : ''}
               </span>
@@ -488,7 +516,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
               {currentQ.answer_status === 'unofficial_book' && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="font-semibold text-slate-600 dark:text-slate-300">
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">
                     {currentQ.correct_option
                       ? 'Book Key (Unofficial)'
                       : 'Answer Key Pending'}
@@ -498,24 +526,28 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
               {currentQ.is_sample && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="font-semibold text-[#7C5CFF]">SAMPLE</span>
+                  <span className="font-semibold text-sky-600 dark:text-sky-300">Sample</span>
                 </>
               )}
               {currentQ.answer_status === 'dropped' && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="font-semibold text-emerald-500">Official Dropped (+4)</span>
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                    Official Dropped (+4)
+                  </span>
                 </>
               )}
               {currentQ.answer_status === 'multiple_correct' && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="font-semibold text-emerald-500">Multiple Keys Accepted</span>
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                    Multiple Keys Accepted
+                  </span>
                 </>
               )}
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               {currentQ.concept_group_id && (
                 <button
                   type="button"
@@ -525,7 +557,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                       currentQ.concept_group_label ?? 'Repeated Concept'
                     )
                   }
-                  className="min-h-[36px] px-2.5 rounded-lg text-xs font-semibold text-[#7C5CFF] hover:bg-[#7C5CFF]/10 inline-flex items-center gap-1"
+                  className="min-h-[36px] px-3 rounded-xl liquid-btn-secondary text-xs font-semibold text-sky-700 dark:text-sky-300 inline-flex items-center gap-1"
                   title="Practice all questions testing this repeated concept"
                 >
                   <Repeat className="w-3.5 h-3.5" />
@@ -537,10 +569,10 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                 type="button"
                 aria-label={meta?.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
                 onClick={() => onToggleBookmark(currentQ.id)}
-                className={`min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center transition-colors ${
+                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
                   meta?.bookmarked
-                    ? 'text-[#7C5CFF] bg-[#7C5CFF]/15'
-                    : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                    ? 'liquid-btn-primary'
+                    : 'liquid-btn-secondary text-slate-600 dark:text-slate-300'
                 }`}
               >
                 <Bookmark className="w-4 h-4" fill={meta?.bookmarked ? 'currentColor' : 'none'} />
@@ -553,10 +585,10 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                   setNoteDraft(meta?.note ?? '');
                   setShowNoteModal(true);
                 }}
-                className={`min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center ${
+                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
                   meta?.note
-                    ? 'text-emerald-500 bg-emerald-500/10'
-                    : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                    ? 'bg-emerald-500/18 border border-emerald-400/50 text-emerald-700 dark:text-emerald-300 backdrop-blur-md'
+                    : 'liquid-btn-secondary text-slate-600 dark:text-slate-300'
                 }`}
               >
                 <StickyNote className="w-4 h-4" />
@@ -569,22 +601,24 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                   setReportText('');
                   setShowReportModal(true);
                 }}
-                className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-500"
+                className="w-9 h-9 rounded-xl liquid-btn-secondary flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400"
               >
                 <Flag className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* Ghost Race Pace Marker (Section 12) */}
+          {/* Ghost Race Pace Marker */}
           {ghostTime !== undefined && (
-            <div className="rounded-xl border border-[#7C5CFF]/30 bg-[#7C5CFF]/10 px-3.5 py-2 flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#7C5CFF]">
+            <div className="rounded-2xl glass-panel-sm border-sky-400/45 bg-sky-500/10 px-4 py-2.5 flex items-center justify-between text-xs">
+              <span className="font-semibold text-sky-700 dark:text-sky-300">
                 Ghost Race · Previous attempt: {ghostTime}s
               </span>
               <span
                 className={`font-mono-num font-bold ${
-                  elapsedSec <= ghostTime ? 'text-emerald-500' : 'text-rose-500'
+                  elapsedSec <= ghostTime
+                    ? 'text-emerald-700 dark:text-emerald-300'
+                    : 'text-rose-600 dark:text-rose-400'
                 }`}
               >
                 {elapsedSec <= ghostTime
@@ -594,9 +628,9 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
             </div>
           )}
 
-          {/* Question Text & Diagram */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5">
-            <div className={`text-slate-900 dark:text-slate-100 font-medium ${fontSizeClass}`}>
+          {/* Frosted Glass Question Chamber */}
+          <div className="glass-panel rounded-3xl p-5 sm:p-6">
+            <div className={`text-[#0B1221] dark:text-[#F8FAFC] font-medium ${fontSizeClass}`}>
               <MathText text={currentQ.text} />
             </div>
             <DiagramRenderer
@@ -606,13 +640,13 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
             />
           </div>
 
-          {/* Optional One-Tap Confidence Chips (Section 5 & 7) */}
+          {/* Optional Confidence Liquid Segment */}
           {(!isSubmitted || isDeferred) && (
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                Confidence (optional):
+            <div className="flex items-center justify-between gap-2 flex-wrap px-1">
+              <span className="font-mono-num text-xs font-medium text-slate-500 dark:text-slate-400">
+                Confidence (optional)
               </span>
-              <div className="flex items-center gap-1.5">
+              <div className="inline-flex items-center p-1 rounded-2xl liquid-segment-track gap-1">
                 {(
                   [
                     { key: 'sure', label: 'Sure' },
@@ -631,10 +665,10 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                           [currentQ.id]: active ? null : chip.key,
                         }))
                       }
-                      className={`min-h-[38px] px-3.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
+                      className={`min-h-[32px] px-3.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                         active
-                          ? 'bg-[#7C5CFF] border-[#7C5CFF] text-white'
-                          : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#7C5CFF]'
+                          ? 'bg-white/90 dark:bg-white/[0.16] text-[#0B1221] dark:text-white shadow-[0_2px_10px_rgba(14,165,233,0.18),inset_0_1px_0_rgba(255,255,255,0.95)]'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1221] dark:hover:text-white'
                       }`}
                     >
                       {chip.label}
@@ -645,8 +679,8 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
             </div>
           )}
 
-          {/* Four Option Buttons (Accessible large tap targets, left-handed option supported) */}
-          <div className="space-y-2.5" role="radiogroup" aria-label="Answer options">
+          {/* Four Refractive Liquid Glass Option Tiles */}
+          <div className="space-y-3" role="radiogroup" aria-label="Answer options">
             {currentQ.options.map((opt) => {
               const isSelected = selectedOption === opt.key;
               const isCorrectKey =
@@ -655,25 +689,25 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                   : currentQ.correct_option === opt.key;
 
               let optStyle =
-                'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] hover:border-[#7C5CFF] text-slate-900 dark:text-slate-100';
+                'glass-panel-sm liquid-card-interactive text-[#0B1221] dark:text-[#F8FAFC]';
               let statusLabel: string | null = null;
 
               if (!isDeferred && isSubmitted) {
                 if (isCorrectKey) {
                   optStyle =
-                    'border-emerald-500 bg-emerald-500/12 text-slate-900 dark:text-white';
+                    'bg-emerald-500/14 dark:bg-emerald-500/20 backdrop-blur-xl border border-emerald-500/60 shadow-[0_8px_24px_-8px_rgba(16,185,129,0.35),inset_0_1px_0_rgba(255,255,255,0.5)] text-[#0B1221] dark:text-white';
                   statusLabel = 'Correct';
                 } else if (isSelected && !isCorrectKey) {
                   optStyle =
-                    'border-rose-500 bg-rose-500/12 text-slate-900 dark:text-white';
+                    'bg-rose-500/14 dark:bg-rose-500/20 backdrop-blur-xl border border-rose-500/60 shadow-[0_8px_24px_-8px_rgba(244,63,94,0.32),inset_0_1px_0_rgba(255,255,255,0.45)] text-[#0B1221] dark:text-white';
                   statusLabel = 'Your choice';
                 } else {
                   optStyle =
-                    'border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-[#111827]/60 text-slate-600 dark:text-slate-400';
+                    'bg-white/40 dark:bg-slate-900/35 backdrop-blur-md border border-white/50 dark:border-white/10 text-slate-500 dark:text-slate-400';
                 }
               } else if (isSelected) {
                 optStyle =
-                  'border-[#7C5CFF] bg-[#7C5CFF]/12 text-slate-900 dark:text-white';
+                  'bg-sky-500/14 dark:bg-sky-400/18 backdrop-blur-xl border border-sky-500/65 shadow-[0_10px_28px_-8px_rgba(14,165,233,0.34),inset_0_1px_0_rgba(255,255,255,0.75)] text-[#0B1221] dark:text-white';
               }
 
               return (
@@ -684,19 +718,19 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                   aria-checked={isSelected}
                   disabled={!isDeferred && isSubmitted}
                   onClick={() => handleSelectOption(opt.key)}
-                  className={`w-full min-h-[56px] p-4 rounded-xl border text-left transition-all flex items-start gap-3 ${
+                  className={`w-full min-h-[60px] p-4 rounded-2xl text-left transition-all flex items-start gap-3.5 ${
                     settings.left_handed ? 'flex-row-reverse' : 'flex-row'
                   } ${optStyle}`}
                 >
                   <span
-                    className={`w-7 h-7 rounded-lg font-scoreboard text-base font-bold flex items-center justify-center shrink-0 mt-0.5 ${
+                    className={`w-8 h-8 rounded-xl font-mono-num text-sm font-bold flex items-center justify-center shrink-0 mt-0.5 transition-all ${
                       !isDeferred && isSubmitted && isCorrectKey
-                        ? 'bg-emerald-500 text-white'
+                        ? 'bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-[0_4px_12px_rgba(16,185,129,0.4)]'
                         : !isDeferred && isSubmitted && isSelected && !isCorrectKey
-                          ? 'bg-rose-500 text-white'
+                          ? 'bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-[0_4px_12px_rgba(244,63,94,0.4)]'
                           : isSelected
-                            ? 'bg-[#7C5CFF] text-white'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                            ? 'bg-gradient-to-br from-sky-400 to-indigo-600 text-white shadow-[0_4px_12px_rgba(14,165,233,0.45)]'
+                            : 'bg-white/75 dark:bg-white/10 border border-white/80 dark:border-white/15 text-[#0B1221] dark:text-slate-200'
                     }`}
                   >
                     {opt.key}
@@ -707,10 +741,10 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                     </div>
                     {statusLabel && (
                       <span
-                        className={`inline-block mt-1 text-xs font-bold ${
+                        className={`inline-block mt-1 font-mono-num text-xs font-semibold ${
                           statusLabel === 'Correct'
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                            : 'text-rose-600 dark:text-rose-400'
+                            ? 'text-emerald-700 dark:text-emerald-300'
+                            : 'text-rose-600 dark:text-rose-300'
                         }`}
                       >
                         {statusLabel}
@@ -722,11 +756,11 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
             })}
           </div>
 
-          {/* Post-Wrong 1-Tap Error Reason Selector (Section 7) */}
+          {/* Post-Wrong 1-Tap Error Reason Selector */}
           {!isDeferred && submittedAttempt && !submittedAttempt.is_correct && (
-            <div className="rounded-2xl border border-rose-500/40 bg-rose-500/8 p-4">
-              <p className="text-xs font-bold text-rose-600 dark:text-rose-400 mb-2">
-                Why did you miss this? (1-tap feeds your Weak-Point Engine)
+            <div className="rounded-3xl bg-rose-500/10 dark:bg-rose-500/15 backdrop-blur-xl border border-rose-400/40 p-4">
+              <p className="text-xs font-semibold text-rose-700 dark:text-rose-300 mb-2.5">
+                Why did you miss this? (1-tap updates your Weak-Point Engine)
               </p>
               <div className="flex flex-wrap gap-2">
                 {ERROR_REASONS.map((reason) => {
@@ -745,10 +779,10 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                         }));
                         onUpdateErrorReason(submittedAttempt.id, reason.key);
                       }}
-                      className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold border transition-colors ${
+                      className={`min-h-[36px] px-3.5 rounded-xl text-xs font-semibold transition-all ${
                         chosen
-                          ? 'bg-rose-500 border-rose-500 text-white'
-                          : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-rose-400'
+                          ? 'bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-[0_4px_12px_rgba(244,63,94,0.38)]'
+                          : 'liquid-btn-secondary'
                       }`}
                     >
                       {reason.label}
@@ -759,48 +793,60 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
             </div>
           )}
 
-          {/* Explanations for ALL FOUR options (Expanded by default, Section 6) */}
+          {/* Explanations for ALL FOUR options */}
           {!isDeferred && isSubmitted && (
-            <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden">
+            <section className="glass-panel rounded-3xl overflow-hidden">
               <button
                 type="button"
                 aria-expanded={explanationsExpanded}
                 onClick={() => setExplanationsExpanded((e) => !e)}
-                className="w-full min-h-[48px] px-5 py-3 flex items-center justify-between text-left border-b border-slate-100 dark:border-slate-800"
+                className="w-full min-h-[52px] px-5 py-3.5 flex items-center justify-between text-left border-b border-slate-200/60 dark:border-white/10 bg-white/35 dark:bg-white/[0.03]"
               >
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-slate-900 dark:text-white">
+                <div className="flex items-center gap-2.5">
+                  <span className="font-display text-base font-bold text-[#0B1221] dark:text-[#F8FAFC]">
                     All 4 Option Explanations
                   </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400">
-                    · {submittedAttempt.marks_awarded >= 0 ? `+${submittedAttempt.marks_awarded}` : submittedAttempt.marks_awarded} marks
+                  <span className="font-mono-num text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    ·{' '}
+                    {submittedAttempt.marks_awarded >= 0
+                      ? `+${submittedAttempt.marks_awarded}`
+                      : submittedAttempt.marks_awarded}{' '}
+                    marks
                   </span>
                 </div>
                 {explanationsExpanded ? (
-                  <ChevronUp className="w-4 h-4 text-slate-400" />
+                  <ChevronUp className="w-4 h-4 text-slate-500" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 text-slate-400" />
+                  <ChevronDown className="w-4 h-4 text-slate-500" />
                 )}
               </button>
 
               {explanationsExpanded && (
                 <div className="p-5 space-y-4">
-                  {/* Option-by-option explanations */}
                   {currentQ.explanation_status === 'pending' &&
                     currentQ.options.every((o) => !o.explanation.trim()) && (
-                      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3.5 text-xs text-slate-600 dark:text-slate-300">
+                      <div className="rounded-2xl bg-white/55 dark:bg-white/[0.05] border border-white/70 dark:border-white/12 p-3.5 text-xs text-slate-600 dark:text-slate-300">
                         {currentQ.correct_option ? (
                           <span>
-                            <strong>Book answer key: Option {currentQ.correct_option}</strong> (unofficial draft from {currentQ.ncert_ref}). Detailed 4-option explanations are pending verification against official NTA/CBSE keys.
+                            <strong className="text-[#0B1221] dark:text-white">
+                              Book answer key: Option {currentQ.correct_option}
+                            </strong>{' '}
+                            (unofficial draft from {currentQ.ncert_ref}). Detailed 4-option
+                            explanations are pending verification against official NTA/CBSE keys.
                           </span>
                         ) : (
                           <span>
-                            <strong>Answer key pending review</strong> ({currentQ.ncert_ref}). This question is queued in Profile → Data Pipeline → Manual Review Queue and is not penalized in scoring.
+                            <strong className="text-[#0B1221] dark:text-white">
+                              Answer key pending review
+                            </strong>{' '}
+                            ({currentQ.ncert_ref}). Queued in Profile → Data Pipeline → Manual
+                            Review Queue and not penalized in scoring.
                           </span>
                         )}
                       </div>
                     )}
-                  <div className="space-y-3">
+
+                  <div className="space-y-2.5">
                     {currentQ.options.map((opt) => {
                       const isRight =
                         currentQ.answer_status === 'multiple_correct'
@@ -817,20 +863,20 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                       return (
                         <div
                           key={opt.key}
-                          className={`rounded-xl border p-3.5 text-sm ${
+                          className={`rounded-2xl p-4 text-sm border ${
                             isRight
-                              ? 'border-emerald-500/50 bg-emerald-500/8'
-                              : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50'
+                              ? 'bg-emerald-500/12 dark:bg-emerald-500/16 border-emerald-400/55'
+                              : 'bg-white/50 dark:bg-white/[0.04] border-white/70 dark:border-white/10'
                           }`}
                         >
                           <div className="flex items-center gap-2 mb-1">
                             <span
-                              className={`font-scoreboard text-sm font-bold ${
+                              className={`font-mono-num text-xs font-bold ${
                                 isRight
-                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                  ? 'text-emerald-700 dark:text-emerald-300'
                                   : currentQ.correct_option === null
                                     ? 'text-slate-500 dark:text-slate-400'
-                                    : 'text-rose-600 dark:text-rose-400'
+                                    : 'text-rose-600 dark:text-rose-300'
                               }`}
                             >
                               Option {opt.key} ·{' '}
@@ -841,7 +887,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                                   : 'Why wrong'}
                             </span>
                           </div>
-                          <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                          <p className="text-slate-800 dark:text-slate-200 leading-relaxed">
                             <MathText text={explanationText} />
                           </p>
                         </div>
@@ -851,11 +897,11 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
 
                   {/* Step-by-step numerical solution */}
                   {currentQ.numerical_steps && currentQ.numerical_steps.length > 0 && (
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D1424] p-4">
-                      <p className="text-xs font-bold text-slate-900 dark:text-white mb-2">
+                    <div className="rounded-2xl bg-white/55 dark:bg-white/[0.04] border border-white/75 dark:border-white/12 p-4">
+                      <p className="font-mono-num text-xs font-semibold text-[#0B1221] dark:text-[#F8FAFC] mb-2">
                         Step-by-Step Numerical Solution
                       </p>
-                      <ol className="list-decimal pl-5 space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
+                      <ol className="list-decimal pl-5 space-y-1.5 text-sm text-slate-800 dark:text-slate-200">
                         {currentQ.numerical_steps.map((step, i) => (
                           <li key={i}>
                             <MathText text={step} />
@@ -866,20 +912,22 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                   )}
 
                   {/* Key Concept Box */}
-                  <div className="rounded-xl border border-[#7C5CFF]/35 bg-[#7C5CFF]/8 p-4">
-                    <p className="text-xs font-bold text-[#7C5CFF]">Key Concept</p>
-                    <p className="text-sm text-slate-800 dark:text-slate-200 mt-1">
+                  <div className="rounded-2xl bg-sky-500/10 dark:bg-sky-500/15 border border-sky-400/40 p-4">
+                    <p className="font-mono-num text-xs font-semibold text-sky-700 dark:text-sky-300">
+                      Key Concept
+                    </p>
+                    <p className="text-sm font-medium text-[#0B1221] dark:text-[#F8FAFC] mt-1">
                       <MathText text={currentQ.key_concept} />
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                    <p className="font-mono-num text-xs text-slate-500 dark:text-slate-400 mt-2">
                       NCERT Reference: {currentQ.ncert_ref}
                     </p>
                   </div>
 
                   {/* Common Trap */}
                   {currentQ.common_trap && (
-                    <div className="rounded-xl border border-rose-500/30 bg-rose-500/8 p-3.5 text-xs text-slate-700 dark:text-slate-300">
-                      <span className="font-bold text-rose-600 dark:text-rose-400">
+                    <div className="rounded-2xl bg-rose-500/10 dark:bg-rose-500/14 border border-rose-400/35 p-3.5 text-xs text-slate-800 dark:text-slate-200">
+                      <span className="font-semibold text-rose-700 dark:text-rose-300">
                         Common Trap:{' '}
                       </span>
                       <MathText text={currentQ.common_trap} />
@@ -889,13 +937,13 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
               )}
             </section>
           )}
-        </div>
+        </motion.div>
       </main>
 
-      {/* Thumb-Zone Bottom Action Bar */}
-      <footer className="shrink-0 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0D1322]/95 backdrop-blur-md px-4 py-3 pb-safe">
+      {/* Floating Liquid Glass Action Footer */}
+      <footer className="relative z-10 shrink-0 liquid-glass-bar border-t px-4 py-3 pb-safe">
         <div
-          className={`max-w-3xl mx-auto flex items-center justify-between gap-2 ${
+          className={`max-w-3xl mx-auto flex items-center justify-between gap-2.5 ${
             settings.left_handed ? 'flex-row-reverse' : 'flex-row'
           }`}
         >
@@ -905,7 +953,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
               disabled={currentIdx === 0}
               onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
               aria-label="Previous question"
-              className="min-w-[44px] min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 disabled:opacity-35"
+              className="w-11 h-11 rounded-2xl liquid-btn-secondary flex items-center justify-center disabled:opacity-35"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -919,10 +967,10 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                     [currentQ.id]: !prev[currentQ.id],
                   }))
                 }
-                className={`min-h-[46px] px-3 rounded-xl border text-xs font-semibold whitespace-nowrap ${
+                className={`min-h-[44px] px-4 rounded-2xl text-xs font-semibold whitespace-nowrap transition-all ${
                   markedForReview[currentQ.id]
-                    ? 'border-[#7C5CFF] bg-[#7C5CFF]/15 text-[#7C5CFF]'
-                    : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+                    ? 'liquid-btn-primary'
+                    : 'liquid-btn-secondary'
                 }`}
               >
                 {markedForReview[currentQ.id] ? 'Marked' : 'Mark Review'}
@@ -931,7 +979,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
               <button
                 type="button"
                 onClick={handleSkipCurrent}
-                className="min-h-[46px] px-4 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+                className="min-h-[44px] px-4 rounded-2xl liquid-btn-secondary text-xs font-semibold whitespace-nowrap"
               >
                 Skip
               </button>
@@ -949,7 +997,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                     handleFinishQuiz();
                   }
                 }}
-                className="w-full min-h-[46px] rounded-xl bg-[#7C5CFF] hover:bg-[#6A48F5] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+                className="w-full min-h-[46px] rounded-2xl liquid-btn-primary text-sm font-semibold inline-flex items-center justify-center gap-2"
               >
                 {currentIdx < sessionQuestions.length - 1 ? (
                   <>
@@ -966,7 +1014,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                 type="button"
                 disabled={!selectedOption}
                 onClick={handleSubmitCurrent}
-                className="w-full min-h-[46px] rounded-xl bg-[#7C5CFF] hover:bg-[#6A48F5] disabled:bg-slate-300 disabled:dark:bg-slate-800 disabled:text-slate-500 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                className="w-full min-h-[46px] rounded-2xl liquid-btn-primary disabled:opacity-40 text-sm font-semibold inline-flex items-center justify-center gap-2"
               >
                 <Check className="w-4 h-4" />
                 Submit Answer
@@ -981,7 +1029,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                     handleFinishQuiz();
                   }
                 }}
-                className="w-full min-h-[46px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+                className="w-full min-h-[46px] rounded-2xl liquid-btn-emerald text-sm font-semibold inline-flex items-center justify-center gap-2"
               >
                 {currentIdx < sessionQuestions.length - 1 ? (
                   <>
@@ -998,21 +1046,21 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
         </div>
       </footer>
 
-      {/* Question Palette Drawer (Section 11) */}
+      {/* Question Palette Modal */}
       {showPalette && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 max-h-[80vh] flex flex-col">
+        <div className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl glass-panel p-6 max-h-[80vh] flex flex-col">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="font-display text-lg font-bold text-[#0B1221] dark:text-[#F8FAFC]">
                 Question Palette ({sessionQuestions.length})
               </h3>
               <button
                 type="button"
                 aria-label="Close palette"
                 onClick={() => setShowPalette(false)}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-500"
+                className="w-9 h-9 rounded-xl liquid-btn-secondary flex items-center justify-center"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
             <div className="grid grid-cols-6 sm:grid-cols-8 gap-2 overflow-y-auto pb-4">
@@ -1020,19 +1068,20 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                 const att = submittedAttemptsByQ[q.id];
                 const hasAns = Boolean(selectedByQ[q.id]);
                 const marked = Boolean(markedForReview[q.id]);
-                let cls =
-                  'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-transparent';
+                let cls = 'glass-panel-sm text-[#0B1221] dark:text-[#F8FAFC]';
                 if (att && !isDeferred) {
                   cls = att.is_correct
-                    ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500'
-                    : 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border-rose-500';
+                    ? 'bg-emerald-500/18 text-emerald-700 dark:text-emerald-300 border border-emerald-500/50'
+                    : 'bg-rose-500/18 text-rose-700 dark:text-rose-300 border border-rose-500/50';
                 } else if (marked) {
-                  cls = 'bg-[#7C5CFF]/25 text-[#7C5CFF] border-[#7C5CFF]';
+                  cls =
+                    'bg-indigo-500/18 text-indigo-700 dark:text-indigo-300 border border-indigo-500/50';
                 } else if (hasAns) {
-                  cls = 'bg-emerald-500/20 text-emerald-500 border-emerald-500';
+                  cls =
+                    'bg-emerald-500/18 text-emerald-700 dark:text-emerald-300 border border-emerald-500/50';
                 }
                 if (i === currentIdx) {
-                  cls += ' ring-2 ring-[#7C5CFF]';
+                  cls += ' ring-2 ring-sky-500';
                 }
                 return (
                   <button
@@ -1042,7 +1091,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                       setCurrentIdx(i);
                       setShowPalette(false);
                     }}
-                    className={`min-h-[44px] rounded-xl border font-scoreboard text-base font-bold ${cls}`}
+                    className={`min-h-[42px] rounded-xl font-mono-num text-sm font-bold ${cls}`}
                   >
                     {i + 1}
                   </button>
@@ -1055,29 +1104,29 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
 
       {/* Personal Note & Bookmark Folder Modal */}
       {showNoteModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-3xl glass-panel p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Question Note & Bookmark Folder
+              <h3 className="font-display text-lg font-bold text-[#0B1221] dark:text-[#F8FAFC]">
+                Question Note & Folder
               </h3>
               <button
                 type="button"
                 aria-label="Close note modal"
                 onClick={() => setShowNoteModal(false)}
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400"
+                className="w-9 h-9 rounded-xl liquid-btn-secondary flex items-center justify-center"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-500 mb-1">
+              <label className="block font-mono-num text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                 Bookmark Folder
               </label>
               <select
                 value={meta?.bookmark_folder ?? bookmarkFolders[0]}
                 onChange={(e) => onToggleBookmark(currentQ.id, e.target.value)}
-                className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100"
+                className="w-full min-h-[42px] px-3 rounded-xl liquid-input text-sm text-[#0B1221] dark:text-[#F8FAFC]"
               >
                 {bookmarkFolders.map((f) => (
                   <option key={f} value={f}>
@@ -1087,7 +1136,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-500 mb-1">
+              <label className="block font-mono-num text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                 Personal Note (mnemonic, formula, mistake cue)
               </label>
               <textarea
@@ -1095,14 +1144,14 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                 value={noteDraft}
                 onChange={(e) => setNoteDraft(e.target.value)}
                 placeholder="Write a quick reminder for next revision..."
-                className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#7C5CFF]"
+                className="w-full p-3 rounded-2xl liquid-input text-sm text-[#0B1221] dark:text-[#F8FAFC] placeholder:text-slate-400"
               />
             </div>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowNoteModal(false)}
-                className="min-h-[42px] px-4 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300"
+                className="min-h-[40px] px-4 rounded-xl liquid-btn-secondary text-xs font-semibold"
               >
                 Cancel
               </button>
@@ -1112,7 +1161,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                   onSaveNote(currentQ.id, noteDraft.trim());
                   setShowNoteModal(false);
                 }}
-                className="min-h-[42px] px-4 rounded-xl bg-[#7C5CFF] text-white text-xs font-semibold"
+                className="min-h-[40px] px-5 rounded-xl liquid-btn-primary text-xs font-semibold"
               >
                 Save Note
               </button>
@@ -1121,38 +1170,39 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
         </div>
       )}
 
-      {/* Report Error Modal (Section 6) */}
+      {/* Report Error Modal */}
       {showReportModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-3xl glass-panel p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="font-display text-lg font-bold text-[#0B1221] dark:text-[#F8FAFC]">
                 Report Question Error
               </h3>
               <button
                 type="button"
                 aria-label="Close report modal"
                 onClick={() => setShowReportModal(false)}
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400"
+                className="w-9 h-9 rounded-xl liquid-btn-secondary flex items-center justify-center"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Question ID: <span className="font-mono-num">{currentQ.id}</span>. Saved to your local exportable Error Report list in Profile → Data Pipeline.
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              Question ID: <span className="font-mono-num font-bold">{currentQ.id}</span>. Saved to your
+              local exportable Error Report list in Profile → Data Pipeline.
             </p>
             <textarea
               rows={3}
               value={reportText}
               onChange={(e) => setReportText(e.target.value)}
               placeholder="Describe key mismatch, wrong chapter tag, or typo..."
-              className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500"
+              className="w-full p-3 rounded-2xl liquid-input text-sm text-[#0B1221] dark:text-[#F8FAFC] placeholder:text-slate-400"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowReportModal(false)}
-                className="min-h-[42px] px-4 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300"
+                className="min-h-[40px] px-4 rounded-xl liquid-btn-secondary text-xs font-semibold"
               >
                 Cancel
               </button>
@@ -1163,7 +1213,7 @@ export const QuestionArena: React.FC<QuestionArenaProps> = ({
                   onReportError(currentQ.id, reportText.trim());
                   setShowReportModal(false);
                 }}
-                className="min-h-[42px] px-4 rounded-xl bg-rose-600 disabled:opacity-40 text-white text-xs font-semibold"
+                className="min-h-[40px] px-5 rounded-xl liquid-btn-primary disabled:opacity-40 text-xs font-semibold"
               >
                 Save Report
               </button>

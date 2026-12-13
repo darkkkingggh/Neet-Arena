@@ -32,7 +32,7 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
   const [sprintCount, setSprintCount] = useState<10 | 20 | 30>(10);
   const [sprintSubject, setSprintSubject] = useState<Subject | 'All'>('All');
 
-  // Custom Test Builder state (Section 5)
+  // Custom Test Builder state
   const [customSubject, setCustomSubject] = useState<Subject | 'All'>('All');
   const [customChapter, setCustomChapter] = useState<string>('all');
   const [customYear, setCustomYear] = useState<string>('all');
@@ -70,7 +70,6 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
     [state.questionMeta, state.questions, includeOos]
   );
 
-  // Papers that currently have questions in the DB
   const papersWithCounts = useMemo(() => {
     return PAPER_ARCHIVE.map((p) => {
       const qs = state.questions.filter(
@@ -135,7 +134,6 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
   };
 
   const launchMockPaper = () => {
-    // Targets 45 Physics, 45 Chemistry, 90 Biology prioritizing unattempted & missed
     const pickForSubject = (subj: Subject, quota: number) => {
       const pool = eligibleQuestions.filter((q) => q.subject === subj);
       const prioritized = [...pool].sort((a, b) => {
@@ -194,52 +192,60 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
     });
   };
 
-  return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-          Competitive Quiz & Mock Arena
-        </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          All 7 timed practice & exam modes with paper-metadata marking and Ghost Race
-        </p>
-      </div>
+  const selectClass =
+    'min-h-[40px] px-3 rounded-xl liquid-input text-xs font-semibold text-[#0B1221] dark:text-[#F8FAFC]';
 
-      {/* Quick Competitive Cards: Sprint, Smart Mock, Mistake Retry, Daily 10 */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Mode 2: Quiz Sprint */}
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 flex flex-col justify-between gap-4">
+  return (
+    <div className="space-y-7">
+      <header>
+        <p className="font-mono-num text-xs font-semibold text-sky-600 dark:text-sky-300">
+          Exam Simulator & Timed Drills
+        </p>
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1221] dark:text-[#F8FAFC] mt-1 leading-tight">
+          Mock Tests
+        </h1>
+        <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+          7 timed practice & exam modes with official marking metadata and Ghost Race
+        </p>
+      </header>
+
+      {/* Quick Competitive Glass Panels */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {/* Quiz Sprint */}
+        <section className="glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-5">
           <div>
-            <div className="flex items-center gap-2 text-[#7C5CFF] text-xs font-bold">
+            <div className="flex items-center gap-2 font-mono-num text-xs font-semibold text-sky-600 dark:text-sky-300">
               <Zap className="w-4 h-4" /> Quiz Sprint
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-1">
+            <h2 className="font-display text-xl font-bold text-[#0B1221] dark:text-[#F8FAFC] mt-1.5">
               Countdown Sprint with Streak & Combo
-            </h3>
+            </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               Instant feedback after every answer with live combo multipliers.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2 mt-4">
-              {([10, 20, 30] as const).map((cnt) => (
-                <button
-                  key={cnt}
-                  type="button"
-                  onClick={() => setSprintCount(cnt)}
-                  className={`min-h-[38px] px-3.5 rounded-lg text-xs font-bold border ${
-                    sprintCount === cnt
-                      ? 'bg-[#7C5CFF] border-[#7C5CFF] text-white'
-                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {cnt} Qs
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-2.5 mt-4">
+              <div className="inline-flex p-1 rounded-2xl liquid-segment-track gap-1">
+                {([10, 20, 30] as const).map((cnt) => (
+                  <button
+                    key={cnt}
+                    type="button"
+                    onClick={() => setSprintCount(cnt)}
+                    className={`min-h-[34px] px-3.5 rounded-xl font-mono-num text-xs font-semibold transition-all ${
+                      sprintCount === cnt
+                        ? 'bg-white/90 dark:bg-white/[0.16] text-[#0B1221] dark:text-white shadow-[0_2px_10px_rgba(14,165,233,0.18),inset_0_1px_0_rgba(255,255,255,0.95)]'
+                        : 'text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {cnt} Qs
+                  </button>
+                ))}
+              </div>
               <select
                 aria-label="Sprint subject"
                 value={sprintSubject}
                 onChange={(e) => setSprintSubject(e.target.value as Subject | 'All')}
-                className="min-h-[38px] px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200"
+                className={selectClass}
               >
                 <option value="All">All Subjects</option>
                 {SUBJECTS.map((s) => (
@@ -254,24 +260,25 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
           <button
             type="button"
             onClick={launchSprint}
-            className="w-full min-h-[46px] rounded-xl bg-[#7C5CFF] hover:bg-[#6A48F5] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+            className="w-full min-h-[46px] rounded-2xl liquid-btn-primary text-sm font-semibold inline-flex items-center justify-center gap-2"
           >
-            <Play className="w-4 h-4" /> Start {sprintCount}-Q Sprint
+            <Play className="w-3.5 h-3.5 fill-current" /> Start {sprintCount}-Q Sprint
           </button>
         </section>
 
-        {/* Mode 5: Mock Paper */}
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 flex flex-col justify-between gap-4">
+        {/* Smart Mock Paper (Liquid Aurora Chamber Anchor) */}
+        <section className="liquid-hero-deck rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-5">
           <div>
-            <div className="flex items-center gap-2 text-emerald-500 text-xs font-bold">
+            <div className="flex items-center gap-2 font-mono-num text-xs font-semibold text-emerald-300">
               <Flame className="w-4 h-4" /> Smart Mock Paper
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-1">
+            <h2 className="font-display text-xl font-bold text-white mt-1.5">
               180-Q Exam Format (45P · 45C · 90B)
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Drawn automatically from unattempted and weak-chapter questions. Distraction-free exam mode with deferred results. Currently draws up to{' '}
-              <strong className="text-slate-800 dark:text-slate-200">
+            </h2>
+            <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
+              Drawn automatically from unattempted and weak-chapter questions. Distraction-free
+              exam mode with deferred results. Draws up to{' '}
+              <strong className="text-white font-mono-num">
                 {Math.min(180, eligibleQuestions.length)} Qs
               </strong>{' '}
               from your loaded bank.
@@ -281,19 +288,19 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
             type="button"
             disabled={eligibleQuestions.length === 0}
             onClick={launchMockPaper}
-            className="w-full min-h-[46px] rounded-xl bg-slate-900 dark:bg-emerald-600 hover:opacity-90 text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+            className="w-full min-h-[46px] rounded-2xl liquid-btn-emerald disabled:opacity-40 text-sm font-semibold inline-flex items-center justify-center gap-2"
           >
-            <Play className="w-4 h-4" /> Launch Mock Paper
+            <Play className="w-3.5 h-3.5 fill-current" /> Launch Mock Paper
           </button>
         </section>
 
-        {/* Mode 6: Mistake Retry */}
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 flex items-center justify-between gap-4">
+        {/* Mistake Retry */}
+        <section className="glass-panel rounded-3xl p-5 flex items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-rose-500 text-xs font-bold">
-              <RotateCcw className="w-4 h-4" /> Mistake Retry
+            <div className="flex items-center gap-1.5 font-mono-num text-xs font-semibold text-rose-600 dark:text-rose-300">
+              <RotateCcw className="w-3.5 h-3.5" /> Mistake Retry
             </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1">
+            <h3 className="font-display text-base font-bold text-[#0B1221] dark:text-[#F8FAFC] mt-1">
               Retry Previously Missed Questions
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -312,19 +319,19 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
                 deferredFeedback: false,
               })
             }
-            className="min-h-[44px] px-4 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:bg-slate-200 disabled:dark:bg-slate-800 disabled:text-slate-400 text-white text-xs font-semibold whitespace-nowrap shrink-0"
+            className="min-h-[40px] px-4 rounded-xl liquid-btn-primary disabled:opacity-40 text-xs font-semibold whitespace-nowrap shrink-0"
           >
             {mistakeIds.length > 0 ? 'Retry Now' : 'No Mistakes'}
           </button>
         </section>
 
-        {/* Mode 7: Daily Challenge */}
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 flex items-center justify-between gap-4">
+        {/* Daily Challenge */}
+        <section className="glass-panel rounded-3xl p-5 flex items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-[#7C5CFF] text-xs font-bold">
-              <Sparkles className="w-4 h-4" /> Daily Challenge
+            <div className="flex items-center gap-1.5 font-mono-num text-xs font-semibold text-indigo-600 dark:text-indigo-300">
+              <Sparkles className="w-3.5 h-3.5" /> Daily Challenge
             </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1">
+            <h3 className="font-display text-base font-bold text-[#0B1221] dark:text-[#F8FAFC] mt-1">
               10 Adaptive Weak & Due Questions
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -334,43 +341,41 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
           <button
             type="button"
             onClick={launchDailyChallenge}
-            className="min-h-[44px] px-4 rounded-xl bg-[#7C5CFF] hover:bg-[#6A48F5] text-white text-xs font-semibold whitespace-nowrap shrink-0"
+            className="min-h-[40px] px-4 rounded-xl liquid-btn-secondary text-xs font-semibold whitespace-nowrap shrink-0"
           >
             Start 10 Qs
           </button>
         </section>
       </div>
 
-      {/* Mode 3: Full Year Papers (from Paper Metadata table) */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#7C5CFF]" />
-              Past Year Papers (Real Pattern & Deferred Feedback)
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Reads duration, marking scheme, and pattern directly from paper metadata.
-            </p>
-          </div>
+      {/* Past Year Papers Archive */}
+      <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 className="font-display text-xl font-bold text-[#0B1221] dark:text-[#F8FAFC] flex items-center gap-2">
+            <Calendar className="w-5 h-5 text-sky-500" />
+            Past Year Papers
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Authentic duration, marking scheme, and deferred feedback read directly from paper metadata
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {papersWithCounts.map(({ paper, questions: pQs }) => (
             <div
               key={paper.paper_id}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between gap-3"
+              className="rounded-2xl bg-white/50 dark:bg-white/[0.04] border border-white/75 dark:border-white/12 p-4 flex flex-col justify-between gap-3 backdrop-blur-md"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-slate-900 dark:text-white">
+                  <span className="font-display text-sm font-bold text-[#0B1221] dark:text-[#F8FAFC]">
                     {paper.title}
                   </span>
-                  <span className="font-mono-num text-xs text-slate-500">
-                    {pQs.length}/{paper.total_questions} Qs
+                  <span className="font-mono-num text-xs font-semibold text-sky-600 dark:text-sky-300">
+                    {pQs.length}/{paper.total_questions}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="font-mono-num text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                   {paper.duration_minutes} min · +{paper.marking.correct}/{paper.marking.wrong} ·{' '}
                   {paper.pattern_notes}
                 </p>
@@ -391,29 +396,29 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
                     paperMeta: paper,
                   })
                 }
-                className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#7C5CFF] text-xs font-semibold text-slate-800 dark:text-slate-100 inline-flex items-center justify-center gap-1.5"
+                className="w-full min-h-[38px] rounded-xl liquid-btn-secondary text-xs font-semibold inline-flex items-center justify-center gap-1.5"
               >
-                <Clock className="w-3.5 h-3.5 text-[#7C5CFF]" />
-                Attempt Paper ({pQs.length} loaded)
+                <Clock className="w-3.5 h-3.5" />
+                Attempt ({pQs.length} loaded)
               </button>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Mode 4: Custom Test Builder */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 space-y-4">
+      {/* Custom Test Builder */}
+      <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#7C5CFF]" />
+            <h2 className="font-display text-xl font-bold text-[#0B1221] dark:text-[#F8FAFC] flex items-center gap-2">
+              <Sliders className="w-5 h-5 text-indigo-500" />
               Custom Test Builder
-            </h3>
+            </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Filter by subject, chapter, year, exam, difficulty, and attempt status
             </p>
           </div>
-          <span className="font-mono-num text-xs font-semibold text-[#7C5CFF]">
+          <span className="font-mono-num text-xs font-semibold text-sky-600 dark:text-sky-300">
             {customMatches.length} matching Qs
           </span>
         </div>
@@ -426,7 +431,7 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
               setCustomSubject(e.target.value as Subject | 'All');
               setCustomChapter('all');
             }}
-            className="min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200"
+            className={selectClass}
           >
             <option value="All">All Subjects</option>
             {SUBJECTS.map((s) => (
@@ -440,7 +445,7 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
             aria-label="Custom test chapter"
             value={customChapter}
             onChange={(e) => setCustomChapter(e.target.value)}
-            className="min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200"
+            className={selectClass}
           >
             <option value="all">All Chapters</option>
             {CHAPTERS.filter(
@@ -456,7 +461,7 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
             aria-label="Custom test year"
             value={customYear}
             onChange={(e) => setCustomYear(e.target.value)}
-            className="min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200"
+            className={selectClass}
           >
             <option value="all">All Years</option>
             {availableYears.map((y) => (
@@ -470,7 +475,7 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
             aria-label="Custom test exam"
             value={customExam}
             onChange={(e) => setCustomExam(e.target.value)}
-            className="min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200"
+            className={selectClass}
           >
             <option value="all">NEET + AIPMT</option>
             <option value="NEET-UG">NEET-UG</option>
@@ -481,7 +486,7 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
             aria-label="Custom test difficulty"
             value={customDiff}
             onChange={(e) => setCustomDiff(e.target.value as Difficulty | 'all')}
-            className="min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200"
+            className={selectClass}
           >
             <option value="all">All Difficulty</option>
             <option value="easy">Easy</option>
@@ -497,7 +502,7 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
                 e.target.value as 'all' | 'not_attempted' | 'wrong_before' | 'bookmarked'
               )
             }
-            className="min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200"
+            className={selectClass}
           >
             <option value="all">Any Status</option>
             <option value="not_attempted">Not Attempted</option>
@@ -507,7 +512,7 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-4 flex-wrap text-xs text-slate-600 dark:text-slate-300">
+          <div className="flex items-center gap-4 flex-wrap text-xs font-medium text-slate-600 dark:text-slate-300">
             <label className="inline-flex items-center gap-2">
               <span>Questions:</span>
               <input
@@ -516,7 +521,7 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
                 max={180}
                 value={customCount}
                 onChange={(e) => setCustomCount(Math.max(1, Number(e.target.value) || 1))}
-                className="w-16 min-h-[38px] px-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 font-mono-num text-center"
+                className="w-16 min-h-[38px] px-2 rounded-xl liquid-input font-mono-num font-bold text-center text-[#0B1221] dark:text-[#F8FAFC]"
               />
             </label>
             <label className="inline-flex items-center gap-2 cursor-pointer">
@@ -524,7 +529,7 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
                 type="checkbox"
                 checked={customDeferred}
                 onChange={(e) => setCustomDeferred(e.target.checked)}
-                className="rounded border-slate-300 text-[#7C5CFF] focus:ring-[#7C5CFF]"
+                className="w-4 h-4 rounded accent-sky-500"
               />
               <span>Exam mode (feedback at end)</span>
             </label>
@@ -544,32 +549,32 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
                 deferredFeedback: customDeferred,
               });
             }}
-            className="min-h-[44px] px-5 rounded-xl bg-[#7C5CFF] hover:bg-[#6A48F5] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
+            className="min-h-[42px] px-5 rounded-2xl liquid-btn-primary disabled:opacity-40 text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
           >
-            <Play className="w-3.5 h-3.5" />
+            <Play className="w-3.5 h-3.5 fill-current" />
             Build & Start ({Math.min(customCount, customMatches.length)} Qs)
           </button>
         </div>
       </section>
 
-      {/* Ghost Race History (Section 12) */}
+      {/* Ghost Race History */}
       {state.sessions.length > 0 && (
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 space-y-3">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Ghost className="w-4 h-4 text-[#7C5CFF]" />
+        <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-3">
+          <h2 className="font-display text-xl font-bold text-[#0B1221] dark:text-[#F8FAFC] flex items-center gap-2">
+            <Ghost className="w-5 h-5 text-indigo-500" />
             Ghost Race · Replay Against Your Own Pace
-          </h3>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          </h2>
+          <div className="divide-y divide-slate-200/60 dark:divide-white/10">
             {state.sessions.slice(0, 5).map((sess) => (
               <div
                 key={sess.session_id}
                 className="py-3 flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                  <p className="text-sm font-semibold text-[#0B1221] dark:text-[#F8FAFC] truncate">
                     {sess.title}
                   </p>
-                  <p className="text-xs text-slate-500 font-mono-num">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono-num">
                     Score {sess.score}/{sess.max_score} · {sess.total_time_sec}s total ·{' '}
                     {new Date(sess.completed_at).toLocaleDateString()}
                   </p>
@@ -577,7 +582,7 @@ export const ModesHub: React.FC<ModesHubProps> = ({ state, onStartQuiz }) => {
                 <button
                   type="button"
                   onClick={() => launchGhostRace(sess)}
-                  className="min-h-[40px] px-3.5 rounded-xl border border-[#7C5CFF]/50 text-[#7C5CFF] hover:bg-[#7C5CFF]/10 text-xs font-semibold whitespace-nowrap shrink-0"
+                  className="min-h-[38px] px-4 rounded-xl liquid-btn-secondary text-xs font-semibold whitespace-nowrap shrink-0"
                 >
                   Race Ghost
                 </button>

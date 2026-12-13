@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   BarChart3,
   BookMarked,
@@ -114,7 +115,7 @@ export default function App() {
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', isDark ? '#0B1020' : '#F8FAFC');
+      metaTheme.setAttribute('content', isDark ? '#050914' : '#EFF4FB');
     }
   }, [state.settings.theme, state.settings.reduce_motion]);
 
@@ -185,7 +186,6 @@ export default function App() {
 
       const nextAttempts = [...prev.attempts, attempt];
 
-      // Update SRS metadata for non-skipped attempts
       const nextMeta = { ...prev.questionMeta };
       if (!attempt.is_skipped) {
         const currentMeta = nextMeta[attempt.question_id] ?? {
@@ -208,7 +208,6 @@ export default function App() {
         };
       }
 
-      // Update daily study log
       const todayKey = formatLocalDate(new Date(attempt.timestamp));
       const existingDay = prev.studyLog[todayKey] ?? {
         date: todayKey,
@@ -225,7 +224,6 @@ export default function App() {
         },
       };
 
-      // Check chapter completion milestone
       if (q && !wasChapterComplete && !attempt.is_skipped) {
         const nextAttemptsByQ = groupAttemptsByQuestion(nextAttempts);
         const nowComplete = computeChapterCounter(
@@ -488,44 +486,40 @@ export default function App() {
     });
   }, [state.settings.theme, handleUpdateSettings]);
 
-  return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1020] text-[#0F172A] dark:text-[#F8FAFC] flex flex-col lg:flex-row">
-      {/* Desktop Left Navigation Rail */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-white dark:bg-[#111827] border-r border-slate-200 dark:border-slate-800 p-4 justify-between">
-        <div className="space-y-6">
-          {/* Brand Emblem */}
-          <div className="flex items-center justify-between gap-2 px-1">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-[#7C5CFF] flex items-center justify-center text-white font-scoreboard font-extrabold text-lg shrink-0">
-                N
-              </div>
-              <div className="min-w-0">
-                <div className="font-scoreboard font-bold text-lg leading-tight tracking-tight truncate">
-                  NEET PYQ Arena
-                </div>
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
-                  {gamification.rankTier} · Lv.{gamification.level}
-                </div>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle theme"
-              className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
-            >
-              {state.settings.theme === 'dark' ? (
-                <Sun className="w-4 h-4" />
-              ) : (
-                <Moon className="w-4 h-4" />
-              )}
-            </button>
-          </div>
+  const reduceMotion = state.settings.reduce_motion;
 
-          {/* Primary Navigation */}
-          <nav aria-label="Primary navigation" className="space-y-1">
+  return (
+    <div className="relative min-h-screen text-[#0B1221] dark:text-[#F1F5F9] flex flex-col">
+      {/* Living Aurora UI Multi-Ribbon Atmospheric Backdrop */}
+      <div className="aurora-backdrop" aria-hidden="true">
+        <div className="aurora-ribbon aurora-ribbon-1" />
+        <div className="aurora-ribbon aurora-ribbon-2" />
+        <div className="aurora-ribbon aurora-ribbon-3" />
+      </div>
+
+      {/* Desktop 3-Zone Liquid Glass Navigation Bar */}
+      <header className="hidden lg:block sticky top-0 z-30 h-[68px] liquid-glass-bar border-b">
+        <div className="max-w-[1180px] mx-auto h-full px-8 flex items-center justify-between gap-8">
+          {/* Left Zone: Refractive Liquid Glass Brand Mark + Wordmark */}
+          <button
+            type="button"
+            onClick={() => setActiveTab('practice')}
+            className="flex items-center gap-3 shrink-0 group focus:outline-none"
+          >
+            <span className="w-9 h-9 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 border border-white/45 shadow-[0_6px_18px_-4px_rgba(14,165,233,0.55),inset_0_1.5px_0_rgba(255,255,255,0.65)] flex items-center justify-center text-white font-display font-extrabold text-lg leading-none transition-transform duration-200 group-hover:scale-105">
+              N
+            </span>
+            <span className="font-display font-bold text-[19px] tracking-[-0.025em] text-[#0B1221] dark:text-[#F8FAFC] whitespace-nowrap">
+              NEET PYQ Arena
+            </span>
+          </button>
+
+          {/* Center Zone: 5 Single-Line Tabs inside Frosted Track with Gliding Liquid Glass Lens */}
+          <nav
+            aria-label="Primary navigation"
+            className="flex items-center gap-1 p-1 rounded-2xl liquid-segment-track"
+          >
             {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
                 <button
@@ -536,74 +530,97 @@ export default function App() {
                     setActiveTab(item.id);
                   }}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap ${
+                  className={`relative h-9 px-4 rounded-xl flex items-center text-[13.5px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
                     isActive
-                      ? 'bg-[#7C5CFF]/15 text-[#7C5CFF] dark:bg-[#7C5CFF]/20 dark:text-[#A78BFA]'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                      ? 'text-[#0B1221] dark:text-white'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1221] dark:hover:text-white'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="liquid-nav-lens"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-xl bg-white/85 dark:bg-white/[0.14] border border-white/90 dark:border-white/25 shadow-[0_4px_14px_-2px_rgba(14,165,233,0.22),inset_0_1px_0_rgba(255,255,255,0.98)] dark:shadow-[0_4px_16px_-2px_rgba(56,189,248,0.28),inset_0_1px_0_rgba(255,255,255,0.28)]"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
                 </button>
               );
             })}
           </nav>
-        </div>
 
-        {/* Sidebar Footer: Overall Progress & Install */}
-        <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-          <div className="rounded-xl bg-slate-50 dark:bg-[#0B1020] border border-slate-200 dark:border-slate-800 p-3">
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-              <span>Syllabus Progress</span>
-              <span className="inline-flex items-center gap-1 font-semibold text-orange-500">
+          {/* Right Zone: Live Progress Counter + Streak + Liquid Theme Toggle */}
+          <div className="flex items-center gap-3.5 shrink-0">
+            <div className="flex items-center gap-3 pr-3.5 border-r border-slate-300/60 dark:border-white/15">
+              <CounterBadge counter={overallCounter} size="sm" />
+              <span
+                className="inline-flex items-center gap-1 font-mono-num text-xs font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap"
+                title="Daily study streak"
+              >
                 <Flame className="w-3.5 h-3.5" />
                 {gamification.dailyStreak}d
               </span>
             </div>
-            <CounterBadge counter={overallCounter} size="sm" />
+            <PWAInstallButton compact />
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="w-10 h-10 rounded-2xl liquid-btn-secondary flex items-center justify-center shrink-0"
+            >
+              {state.settings.theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-sky-300" />
+              ) : (
+                <Moon className="w-4 h-4 text-indigo-600" />
+              )}
+            </button>
           </div>
-          <PWAInstallButton compact />
         </div>
-      </aside>
+      </header>
 
-      {/* Mobile Compact Top Header (52px) */}
-      <header className="lg:hidden sticky top-0 z-30 h-[52px] flex items-center justify-between px-4 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-[#7C5CFF] flex items-center justify-center text-white font-scoreboard font-extrabold text-sm shrink-0">
+      {/* Mobile Compact Liquid Glass Top Header (52px) */}
+      <header className="lg:hidden sticky top-0 z-30 h-[52px] flex items-center justify-between px-4 liquid-glass-bar border-b">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-7 h-7 rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 border border-white/45 shadow-[0_4px_12px_rgba(14,165,233,0.45),inset_0_1px_0_rgba(255,255,255,0.6)] flex items-center justify-center text-white font-display font-extrabold text-sm shrink-0">
             N
-          </div>
-          <span className="font-scoreboard font-bold text-base tracking-tight truncate">
+          </span>
+          <span className="font-display font-bold text-[16px] tracking-[-0.025em] text-[#0B1221] dark:text-[#F8FAFC] truncate">
             NEET PYQ Arena
           </span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1 text-xs font-mono-num font-bold text-slate-700 dark:text-slate-200">
-            <Flame className="w-3.5 h-3.5 text-orange-500" />
+          <span className="inline-flex items-center gap-1 font-mono-num text-xs font-bold text-sky-600 dark:text-sky-400 px-1">
+            <Flame className="w-3.5 h-3.5" />
             {gamification.dailyStreak}
           </span>
           <button
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle theme"
-            className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300"
+            className="w-9 h-9 rounded-xl liquid-btn-secondary flex items-center justify-center"
           >
             {state.settings.theme === 'dark' ? (
-              <Sun className="w-4 h-4" />
+              <Sun className="w-4 h-4 text-sky-300" />
             ) : (
-              <Moon className="w-4 h-4" />
+              <Moon className="w-4 h-4 text-indigo-600" />
             )}
           </button>
         </div>
       </header>
 
       {/* Main Content Workspace */}
-      <main className="flex-1 min-w-0 w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8">
+      <main className="relative z-10 flex-1 min-w-0 w-full max-w-[1180px] mx-auto px-4 sm:px-8 py-6 sm:py-8 pb-24 lg:pb-12">
         {!hydrated ? (
-          <div className="py-20 text-center text-sm text-slate-500 dark:text-slate-400">
+          <div className="py-24 text-center font-mono-num text-sm font-semibold text-slate-500 dark:text-slate-400">
             Loading offline question bank...
           </div>
         ) : (
-          <>
+          <motion.div
+            key={activeTab}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
+          >
             {activeTab === 'practice' && (
               <PracticeView
                 state={state}
@@ -636,14 +653,14 @@ export default function App() {
                 onReviewQuestionUpdate={handleReviewQuestionUpdate}
               />
             )}
-          </>
+          </motion.div>
         )}
       </main>
 
-      {/* Mobile Fixed Bottom 5-Tab Bar (60px -> total sticky chrome 112px < 15% of 844px) */}
+      {/* Mobile Liquid Glass Bottom Dock (60px -> total sticky 112px < 15% of 844px) */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-[60px] bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 px-1"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-[60px] liquid-glass-bar border-t grid grid-cols-5 px-1.5 pb-safe"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -657,14 +674,14 @@ export default function App() {
                 setActiveTab(item.id);
               }}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-xl transition-colors ${
+              className={`relative flex flex-col items-center justify-center gap-1 min-h-[48px] my-1 rounded-xl transition-all ${
                 isActive
-                  ? 'text-[#7C5CFF] dark:text-[#A78BFA]'
+                  ? 'text-sky-600 dark:text-sky-300 bg-white/70 dark:bg-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
                   : 'text-slate-500 dark:text-slate-400'
               }`}
             >
-              <Icon className="w-5 h-5 shrink-0" />
-              <span className="text-[11px] font-semibold leading-none truncate">
+              <Icon className="w-[19px] h-[19px] shrink-0" />
+              <span className="text-[10px] font-semibold leading-none tracking-tight truncate">
                 {item.shortLabel}
               </span>
             </button>
@@ -719,9 +736,11 @@ export default function App() {
       {chapterToast && (
         <div
           role="status"
-          className="fixed top-16 lg:top-5 right-4 z-50 rounded-xl bg-emerald-600 text-white px-4 py-3 text-sm font-semibold shadow-xl flex items-center gap-2"
+          className="fixed top-20 right-4 z-50 rounded-2xl glass-panel px-5 py-3 text-sm font-semibold text-[#0B1221] dark:text-[#F8FAFC] flex items-center gap-2.5"
         >
-          <span>✓</span>
+          <span className="w-5 h-5 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 text-white flex items-center justify-center text-xs font-extrabold shadow-[0_2px_8px_rgba(16,185,129,0.5)]">
+            ✓
+          </span>
           <span>{chapterToast}</span>
         </div>
       )}

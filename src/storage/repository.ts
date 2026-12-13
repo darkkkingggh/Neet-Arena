@@ -28,6 +28,8 @@ interface PersistedUserPayload {
   >;
   /** Legacy full-bank snapshot support for older backup JSON files */
   questions?: QuestionRecord[];
+  /** One-time UI migration flag so existing users receive the new Apple Light default */
+  themeV2Migrated?: boolean;
 }
 
 let cachedBundledIds = new Set<string>();
@@ -166,6 +168,9 @@ function hydrateState(
     settings: {
       ...DEFAULT_USER_SETTINGS,
       ...(raw.settings ?? {}),
+      theme: raw.themeV2Migrated
+        ? (raw.settings?.theme ?? DEFAULT_USER_SETTINGS.theme)
+        : 'light',
       target_times_sec: {
         ...DEFAULT_USER_SETTINGS.target_times_sec,
         ...(raw.settings?.target_times_sec ?? {}),
@@ -202,6 +207,7 @@ function buildCompactPayload(state: ArenaDataState): PersistedUserPayload {
 
   return {
     schema_version: 2,
+    themeV2Migrated: true,
     attempts: state.attempts,
     questionMeta: state.questionMeta,
     bookmarkFolders: state.bookmarkFolders,

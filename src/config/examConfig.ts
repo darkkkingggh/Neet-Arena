@@ -15,7 +15,7 @@ export const DEFAULT_MARKING_SCHEME = {
 export const SRS_INTERVAL_DAYS = [1, 3, 7, 21];
 
 export const DEFAULT_USER_SETTINGS: UserSettings = {
-  theme: 'dark',
+  theme: 'light',
   font_size: 'md',
   left_handed: false,
   reduce_motion: false,
